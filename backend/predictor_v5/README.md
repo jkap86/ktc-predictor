@@ -788,6 +788,36 @@ with the window's points adding nothing (0.45 without them). Looking back
 from week 14 at weeks 11-13 is a normal window: 0.23 on KTC for 3 games,
 0.30 for 6.
 
+### The 2026 slide and the shrinking scale (2026-11-30)
+
+`slide.py` tried two ways to give the window models the season's own board
+slide, both known at the window's start: the board's median weekly log
+change over the last 3 weeks as an input (`slide_input`), and adding the
+median miss of this season's windows that finished in the last 4 weeks
+(`recent_miss`). Neither helps on the 2022-25 folds (Backchannel 3 games
+0.317 base, 0.314 and 0.300; 6 games 0.391, 0.390, 0.358), and on 2026 they
+help only a little (3 games 0.106 to 0.141 / 0.197, both 0.232; 6 games
+0.089 to 0.110). The slide itself is not unusual: 2026 runs -1.6 to -2.5%
+a week, about as in 2020 and 2022.
+
+The cause was the scale. Backchannel's values shrink every season (stars
+near 5,000 in 2025, 2,300 in 2026), and `log_start` puts 2026 players where
+mid-tier players sat in training. Replacing it with the start value over
+the median of that week's top-24 board values (`relative_start`) fixes it:
+
+| Backchannel skill | 3 games: 2022-24 / 2025 / 2026 | 6 games: 2022-24 / 2025 / 2026 |
+| --- | --- | --- |
+| Base | 0.317 / 0.420 / 0.106 | 0.391 / 0.467 / 0.089 |
+| Relative start | 0.324 / 0.422 / 0.513 | 0.401 / 0.469 / 0.608 |
+| Oracle slide (true median shift) | 0.356 / 0.432 / 0.333 | 0.420 / 0.464 / 0.413 |
+
+It is as good or better on every fold and every 2026 start week (3 games:
+0.10 to 0.62 by week, against -0.01 to 0.26). KTC's scale is fixed, and
+there neither change helps (3 games 2026: 0.278 base, 0.277 relative), so
+KTC keeps the base model. The tool's Backchannel models now use the
+relative start: on 2026 through the tool, 0.514 (3 games) and 0.607 (6),
+with the 80% band holding 89-90%. Report: `artifacts/short_window_slide_eval.json`.
+
 ## Short-window tool (2026)
 
 `window_tool.py`: pick a player, 3 or 6 games and the week the window
@@ -798,7 +828,8 @@ window, so the gap from pace is what those games did. A window still to come
 takes the points as a what-if. Models are the study's full feature set per
 source and length, trained on every season (KTC 2021-25, Backchannel
 2020-25), with an 80% band from the last season's held-out residuals and the
-same monotone grid as v2. KTC is the main source; Backchannel shows only for
+same monotone grid as v2; Backchannel's models take the start value
+relative to the week's top-24 board (above). KTC is the main source; Backchannel shows only for
 players with 50+ trades in the 150-day window. Windows starting week 14 or
 later carry a note that points move value much less then.
 

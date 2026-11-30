@@ -55,6 +55,7 @@ from predictor_v5.short_window import (
     read_zip,
     window_inputs,
 )
+from predictor_v5.slide import REL_FEATURES, board_top
 from predictor_v5.whatif_v2 import prior_points_for
 
 PACKAGE = Path(__file__).resolve().parent
@@ -72,10 +73,10 @@ WEEK1 = {2026: date(2026, 9, 8)}
 AGE_ON = {2026: date(2026, 9, 9)}
 
 SOURCES = {
-    "ktc": {"label": "KTC", "train_from": 2021, "min_trades": 0, "last_value_week": 18, "min_start_trades": 0,
+    "ktc": {"label": "KTC", "train_from": 2021, "min_trades": 0, "last_value_week": 18, "min_start_trades": 0, "relative_start": False,
             "value_column": "ktc_value", "date_column": "ktc_date"},
     "backchannel": {"label": "Backchannel", "train_from": 2020, "min_trades": 5, "last_value_week": None,
-                    "min_start_trades": 50, "value_column": "bc_value", "date_column": "tuesday"},
+                    "min_start_trades": 50, "relative_start": True, "value_column": "bc_value", "date_column": "tuesday"},
 }
 # Late-season skill from the 2022-25 folds (README), quoted in the note.
 LATE_NOTE = {
@@ -97,6 +98,7 @@ class WindowModel:
     band_offsets: dict[float, float] = field(default_factory=dict)
     band_season: int | None = None
     train_rows: int = 0
+    features: list[str] = field(default_factory=lambda: list(FEATURE_SET))
 
     def predict_points(self, frame, points: list[float]) -> dict[str, np.ndarray]:
         """Predictions for one player at each window points total, made monotone.
@@ -107,25 +109,25 @@ class WindowModel:
         trees' monotone constraints leave tiny dips after the leaf refit).
         """
         grid = np.arange(int(np.floor(max(points))) + 1, dtype=float)
-        curve = np.maximum.accumulate(self.estimator.predict(frame(list(grid))[FEATURE_SET].to_numpy(float)))
+        curve = np.maximum.accumulate(self.estimator.predict(frame(list(grid))[self.features].to_numpy(float)))
         idx = np.floor(np.asarray(points, float)).astype(int)
         return self.predict(frame(list(points)), curve[idx])
 
     def fit(self, df: pd.DataFrame) -> "WindowModel":
-        self.estimator = fit(df, FEATURE_SET)
+        self.estimator = fit(df, self.features)
         self.train_seasons = sorted(int(s) for s in df["season"].unique())
         self.train_rows = int(len(df))
         last = max(self.train_seasons)
-        inner = fit(df[df["season"] < last], FEATURE_SET)
+        inner = fit(df[df["season"] < last], self.features)
         held = df[df["season"] == last]
-        resid = held["log_change"].to_numpy() - inner.predict(held[FEATURE_SET].to_numpy(float))
+        resid = held["log_change"].to_numpy() - inner.predict(held[self.features].to_numpy(float))
         self.band_offsets = {q: float(np.quantile(resid, q)) for q in BAND}
         self.band_season = last
         return self
 
     def predict(self, df: pd.DataFrame, log_ratio: np.ndarray | None = None) -> dict[str, np.ndarray]:
         if log_ratio is None:
-            log_ratio = self.estimator.predict(df[FEATURE_SET].to_numpy(float))
+            log_ratio = self.estimator.predict(df[self.features].to_numpy(float))
         start = df["start_value"].to_numpy(float)
         out = {"value": start * np.exp(log_ratio)}
         out["low"] = start * np.exp(log_ratio + self.band_offsets[BAND[0]])
@@ -138,8 +140,13 @@ def train(source: str, games: int, values_path: Path = DEFAULT_VALUES) -> Window
     pts, ktc = read_zip()
     values = ktc if source == "ktc" else read_bc_values(values_path)
     df = build_windows(pts, values, games, cfg["min_trades"], cfg["last_value_week"])
+    features = list(FEATURE_SET)
+    if cfg["relative_start"]:
+        df = df.merge(board_top(values, cfg["min_trades"]), on=["season", "week"], how="left")
+        df["log_rel_start"] = np.log(df["start_value"] / df["board_top"])
+        features = REL_FEATURES
     df = df[df["season"] >= cfg["train_from"]]
-    return WindowModel(source=source, games=games).fit(df)
+    return WindowModel(source=source, games=games, features=features).fit(df)
 
 
 def load_or_train(source: str, games: int, artifacts: Path = ARTIFACTS) -> WindowModel:
@@ -197,6 +204,19 @@ class WindowTool:
     @cached_property
     def prior_points(self) -> dict[str, float]:
         return prior_points_for(self.season)
+
+    def board_top(self, source: str, week: int) -> float:
+        """The median value of the board's top players that week (5+ trades), as in training."""
+        cfg = SOURCES[source]
+        v = self.inputs[["player_id", "week", cfg["value_column"]] + (["bc_trades"] if source == "backchannel" else [])]
+        v = v.rename(columns={cfg["value_column"]: "value", "bc_trades": "trades_window"}).assign(season=self.season)
+        if "trades_window" not in v:
+            v = v.assign(trades_window=np.nan)
+        top = board_top(v.dropna(subset=["value"]), cfg["min_trades"])
+        hit = top[top["week"] == week]
+        if hit.empty:
+            raise KeyError(f"No {cfg['label']} board for week {week}")
+        return float(hit["board_top"].iloc[0])
 
     def model(self, source: str, games: int) -> WindowModel:
         key = (source, games)
@@ -304,7 +324,10 @@ class WindowTool:
             if not start or age0 is None:
                 src["predictions"], src["note"] = None, ("No age on file" if age0 is None else f"No {cfg['label']} value for week {start_week}")
                 continue
-            base = {"start_value": start, "log_start": math.log(start), "age": age0 + (start_week - 1) / 52.0,
+            rel = {}
+            if cfg["relative_start"]:
+                rel = {"log_rel_start": math.log(start / self.board_top(name, start_week))}
+            base = {**rel, "start_value": start, "log_start": math.log(start), "age": age0 + (start_week - 1) / 52.0,
                     "position_code": float(POSITIONS.index(head["position"])), "week": start_week,
                     "prior_points": prior}
             form = window_inputs(P, G, val, start_week, games)

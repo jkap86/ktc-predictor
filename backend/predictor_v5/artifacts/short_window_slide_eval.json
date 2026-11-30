@@ -1,0 +1,875 @@
+{
+  "lookback_weeks": 3,
+  "miss_weeks": 4,
+  "sources": {
+    "backchannel": {
+      "board_drift_by_season": {
+        "2019": -0.0034,
+        "2020": -0.0193,
+        "2021": -0.0142,
+        "2022": -0.0185,
+        "2023": -0.0127,
+        "2024": -0.014,
+        "2025": -0.0088
+      },
+      "board_drift_2026": {
+        "1": 0.0,
+        "2": -0.0182,
+        "3": -0.0244,
+        "4": -0.0196,
+        "5": -0.0177,
+        "6": -0.0187,
+        "7": -0.0251,
+        "8": -0.0224,
+        "9": -0.0163,
+        "10": -0.0078,
+        "11": -0.0161,
+        "12": -0.0191
+      },
+      "3": {
+        "selection": {
+          "base": {
+            "n": 16297,
+            "mae": 64.7,
+            "skill": 0.3172
+          },
+          "slide_input": {
+            "n": 16297,
+            "mae": 65.0,
+            "skill": 0.3139
+          },
+          "recent_miss": {
+            "n": 16297,
+            "mae": 66.4,
+            "skill": 0.2995
+          },
+          "slide_input+recent_miss": {
+            "n": 16297,
+            "mae": 66.8,
+            "skill": 0.2951
+          },
+          "relative_start": {
+            "n": 16297,
+            "mae": 64.1,
+            "skill": 0.3239
+          },
+          "relative_start+slide_input": {
+            "n": 16297,
+            "mae": 64.5,
+            "skill": 0.319
+          },
+          "relative_start+recent_miss": {
+            "n": 16297,
+            "mae": 66.4,
+            "skill": 0.2991
+          },
+          "oracle_slide": {
+            "n": 16297,
+            "mae": 61.0,
+            "skill": 0.3561
+          }
+        },
+        "check": {
+          "base": {
+            "n": 6112,
+            "mae": 34.4,
+            "skill": 0.4202
+          },
+          "slide_input": {
+            "n": 6112,
+            "mae": 35.4,
+            "skill": 0.4027
+          },
+          "recent_miss": {
+            "n": 6112,
+            "mae": 35.1,
+            "skill": 0.4076
+          },
+          "slide_input+recent_miss": {
+            "n": 6112,
+            "mae": 36.4,
+            "skill": 0.3856
+          },
+          "relative_start": {
+            "n": 6112,
+            "mae": 34.3,
+            "skill": 0.422
+          },
+          "relative_start+slide_input": {
+            "n": 6112,
+            "mae": 35.6,
+            "skill": 0.3998
+          },
+          "relative_start+recent_miss": {
+            "n": 6112,
+            "mae": 34.9,
+            "skill": 0.4107
+          },
+          "oracle_slide": {
+            "n": 6112,
+            "mae": 33.6,
+            "skill": 0.4323
+          }
+        },
+        "2026": {
+          "base": {
+            "n": 3683,
+            "mae": 28.1,
+            "skill": 0.1064
+          },
+          "slide_input": {
+            "n": 3683,
+            "mae": 27.0,
+            "skill": 0.1411
+          },
+          "recent_miss": {
+            "n": 3683,
+            "mae": 25.3,
+            "skill": 0.1965
+          },
+          "slide_input+recent_miss": {
+            "n": 3683,
+            "mae": 24.2,
+            "skill": 0.2323
+          },
+          "relative_start": {
+            "n": 3683,
+            "mae": 15.3,
+            "skill": 0.5125
+          },
+          "relative_start+slide_input": {
+            "n": 3683,
+            "mae": 15.4,
+            "skill": 0.5092
+          },
+          "relative_start+recent_miss": {
+            "n": 3683,
+            "mae": 15.7,
+            "skill": 0.5012
+          },
+          "oracle_slide": {
+            "n": 3683,
+            "mae": 21.0,
+            "skill": 0.3332
+          }
+        },
+        "2026_by_start_week": {
+          "1": {
+            "base": 0.2633,
+            "slide_input": 0.285,
+            "recent_miss": 0.2633,
+            "slide_input+recent_miss": 0.285,
+            "relative_start": 0.5836,
+            "relative_start+slide_input": 0.5858,
+            "relative_start+recent_miss": 0.5836,
+            "oracle_slide": 0.4729
+          },
+          "2": {
+            "base": 0.1393,
+            "slide_input": 0.151,
+            "recent_miss": 0.1393,
+            "slide_input+recent_miss": 0.151,
+            "relative_start": 0.6242,
+            "relative_start+slide_input": 0.5943,
+            "relative_start+recent_miss": 0.6242,
+            "oracle_slide": 0.4079
+          },
+          "3": {
+            "base": 0.1053,
+            "slide_input": 0.1875,
+            "recent_miss": 0.1053,
+            "slide_input+recent_miss": 0.1875,
+            "relative_start": 0.5706,
+            "relative_start+slide_input": 0.5678,
+            "relative_start+recent_miss": 0.5706,
+            "oracle_slide": 0.3537
+          },
+          "4": {
+            "base": 0.0301,
+            "slide_input": 0.0634,
+            "recent_miss": 0.3408,
+            "slide_input+recent_miss": 0.3444,
+            "relative_start": 0.5642,
+            "relative_start+slide_input": 0.5715,
+            "relative_start+recent_miss": 0.4983,
+            "oracle_slide": 0.397
+          },
+          "5": {
+            "base": 0.0729,
+            "slide_input": 0.1436,
+            "recent_miss": 0.325,
+            "slide_input+recent_miss": 0.3777,
+            "relative_start": 0.5366,
+            "relative_start+slide_input": 0.5243,
+            "relative_start+recent_miss": 0.524,
+            "oracle_slide": 0.3243
+          },
+          "6": {
+            "base": 0.0845,
+            "slide_input": 0.0766,
+            "recent_miss": 0.234,
+            "slide_input+recent_miss": 0.2837,
+            "relative_start": 0.4803,
+            "relative_start+slide_input": 0.5024,
+            "relative_start+recent_miss": 0.4878,
+            "oracle_slide": 0.2278
+          },
+          "7": {
+            "base": -0.0095,
+            "slide_input": -0.0098,
+            "recent_miss": -0.2715,
+            "slide_input+recent_miss": -0.1572,
+            "relative_start": 0.0989,
+            "relative_start+slide_input": 0.1691,
+            "relative_start+recent_miss": 0.071,
+            "oracle_slide": -0.0189
+          },
+          "8": {
+            "base": 0.0866,
+            "slide_input": 0.1528,
+            "recent_miss": 0.1448,
+            "slide_input+recent_miss": 0.1603,
+            "relative_start": 0.4313,
+            "relative_start+slide_input": 0.4124,
+            "relative_start+recent_miss": 0.3965,
+            "oracle_slide": 0.2242
+          },
+          "9": {
+            "base": 0.04,
+            "slide_input": 0.0658,
+            "recent_miss": 0.3047,
+            "slide_input+recent_miss": 0.3117,
+            "relative_start": 0.3726,
+            "relative_start+slide_input": 0.3396,
+            "relative_start+recent_miss": 0.4005,
+            "oracle_slide": 0.277
+          }
+        }
+      },
+      "6": {
+        "selection": {
+          "base": {
+            "n": 13007,
+            "mae": 93.3,
+            "skill": 0.3907
+          },
+          "slide_input": {
+            "n": 13007,
+            "mae": 93.4,
+            "skill": 0.3896
+          },
+          "recent_miss": {
+            "n": 13007,
+            "mae": 98.3,
+            "skill": 0.3582
+          },
+          "slide_input+recent_miss": {
+            "n": 13007,
+            "mae": 97.7,
+            "skill": 0.3617
+          },
+          "relative_start": {
+            "n": 13007,
+            "mae": 91.8,
+            "skill": 0.4005
+          },
+          "relative_start+slide_input": {
+            "n": 13007,
+            "mae": 93.2,
+            "skill": 0.3912
+          },
+          "relative_start+recent_miss": {
+            "n": 13007,
+            "mae": 94.9,
+            "skill": 0.3802
+          },
+          "oracle_slide": {
+            "n": 13007,
+            "mae": 88.8,
+            "skill": 0.4197
+          }
+        },
+        "check": {
+          "base": {
+            "n": 4894,
+            "mae": 52.3,
+            "skill": 0.4671
+          },
+          "slide_input": {
+            "n": 4894,
+            "mae": 53.3,
+            "skill": 0.456
+          },
+          "recent_miss": {
+            "n": 4894,
+            "mae": 52.3,
+            "skill": 0.4665
+          },
+          "slide_input+recent_miss": {
+            "n": 4894,
+            "mae": 53.3,
+            "skill": 0.4564
+          },
+          "relative_start": {
+            "n": 4894,
+            "mae": 52.1,
+            "skill": 0.4688
+          },
+          "relative_start+slide_input": {
+            "n": 4894,
+            "mae": 52.1,
+            "skill": 0.4687
+          },
+          "relative_start+recent_miss": {
+            "n": 4894,
+            "mae": 52.7,
+            "skill": 0.4624
+          },
+          "oracle_slide": {
+            "n": 4894,
+            "mae": 52.5,
+            "skill": 0.4642
+          }
+        },
+        "2026": {
+          "base": {
+            "n": 2443,
+            "mae": 52.7,
+            "skill": 0.0886
+          },
+          "slide_input": {
+            "n": 2443,
+            "mae": 51.5,
+            "skill": 0.1097
+          },
+          "recent_miss": {
+            "n": 2443,
+            "mae": 52.7,
+            "skill": 0.0886
+          },
+          "slide_input+recent_miss": {
+            "n": 2443,
+            "mae": 51.5,
+            "skill": 0.1097
+          },
+          "relative_start": {
+            "n": 2443,
+            "mae": 22.7,
+            "skill": 0.6083
+          },
+          "relative_start+slide_input": {
+            "n": 2443,
+            "mae": 22.6,
+            "skill": 0.609
+          },
+          "relative_start+recent_miss": {
+            "n": 2443,
+            "mae": 22.7,
+            "skill": 0.6083
+          },
+          "oracle_slide": {
+            "n": 2443,
+            "mae": 33.9,
+            "skill": 0.4133
+          }
+        },
+        "2026_by_start_week": {
+          "1": {
+            "base": 0.1728,
+            "slide_input": 0.1952,
+            "recent_miss": 0.1728,
+            "slide_input+recent_miss": 0.1952,
+            "relative_start": 0.6755,
+            "relative_start+slide_input": 0.677,
+            "relative_start+recent_miss": 0.6755,
+            "oracle_slide": 0.509
+          },
+          "2": {
+            "base": 0.1375,
+            "slide_input": 0.1612,
+            "recent_miss": 0.1375,
+            "slide_input+recent_miss": 0.1612,
+            "relative_start": 0.6621,
+            "relative_start+slide_input": 0.6626,
+            "relative_start+recent_miss": 0.6621,
+            "oracle_slide": 0.496
+          },
+          "3": {
+            "base": 0.0828,
+            "slide_input": 0.0505,
+            "recent_miss": 0.0828,
+            "slide_input+recent_miss": 0.0505,
+            "relative_start": 0.5834,
+            "relative_start+slide_input": 0.579,
+            "relative_start+recent_miss": 0.5834,
+            "oracle_slide": 0.3626
+          },
+          "4": {
+            "base": 0.0385,
+            "slide_input": 0.0885,
+            "recent_miss": 0.0385,
+            "slide_input+recent_miss": 0.0885,
+            "relative_start": 0.5392,
+            "relative_start+slide_input": 0.547,
+            "relative_start+recent_miss": 0.5392,
+            "oracle_slide": 0.3265
+          },
+          "5": {
+            "base": -0.0207,
+            "slide_input": 0.0251,
+            "recent_miss": -0.0207,
+            "slide_input+recent_miss": 0.0251,
+            "relative_start": 0.5567,
+            "relative_start+slide_input": 0.5535,
+            "relative_start+recent_miss": 0.5567,
+            "oracle_slide": 0.3326
+          },
+          "6": {
+            "base": 0.0338,
+            "slide_input": 0.0619,
+            "recent_miss": 0.0338,
+            "slide_input+recent_miss": 0.0619,
+            "relative_start": 0.5607,
+            "relative_start+slide_input": 0.5632,
+            "relative_start+recent_miss": 0.5607,
+            "oracle_slide": 0.3506
+          }
+        }
+      }
+    },
+    "ktc": {
+      "board_drift_by_season": {
+        "2020": -0.0018,
+        "2021": -0.004,
+        "2022": -0.0016,
+        "2023": -0.0066,
+        "2024": -0.0041,
+        "2025": -0.0036
+      },
+      "board_drift_2026": {
+        "1": 0.0,
+        "2": -0.0048,
+        "3": -0.0104,
+        "4": -0.0039,
+        "5": -0.0087,
+        "6": -0.009,
+        "7": -0.0059,
+        "8": -0.0044,
+        "9": -0.0037,
+        "10": -0.0038,
+        "11": -0.0043,
+        "12": -0.0039
+      },
+      "3": {
+        "selection": {
+          "base": {
+            "n": 13227,
+            "mae": 190.0,
+            "skill": 0.2269
+          },
+          "slide_input": {
+            "n": 13227,
+            "mae": 190.3,
+            "skill": 0.2255
+          },
+          "recent_miss": {
+            "n": 13227,
+            "mae": 192.1,
+            "skill": 0.2182
+          },
+          "slide_input+recent_miss": {
+            "n": 13227,
+            "mae": 192.4,
+            "skill": 0.2168
+          },
+          "relative_start": {
+            "n": 13227,
+            "mae": 190.5,
+            "skill": 0.2246
+          },
+          "relative_start+slide_input": {
+            "n": 13227,
+            "mae": 191.0,
+            "skill": 0.2225
+          },
+          "relative_start+recent_miss": {
+            "n": 13227,
+            "mae": 192.3,
+            "skill": 0.2173
+          },
+          "oracle_slide": {
+            "n": 13227,
+            "mae": 189.9,
+            "skill": 0.2272
+          }
+        },
+        "check": {
+          "base": {
+            "n": 6900,
+            "mae": 144.4,
+            "skill": 0.2012
+          },
+          "slide_input": {
+            "n": 6900,
+            "mae": 144.9,
+            "skill": 0.1989
+          },
+          "recent_miss": {
+            "n": 6900,
+            "mae": 146.5,
+            "skill": 0.1896
+          },
+          "slide_input+recent_miss": {
+            "n": 6900,
+            "mae": 146.6,
+            "skill": 0.1894
+          },
+          "relative_start": {
+            "n": 6900,
+            "mae": 145.9,
+            "skill": 0.1933
+          },
+          "relative_start+slide_input": {
+            "n": 6900,
+            "mae": 145.6,
+            "skill": 0.1946
+          },
+          "relative_start+recent_miss": {
+            "n": 6900,
+            "mae": 149.3,
+            "skill": 0.1742
+          },
+          "oracle_slide": {
+            "n": 6900,
+            "mae": 144.0,
+            "skill": 0.2037
+          }
+        },
+        "2026": {
+          "base": {
+            "n": 4383,
+            "mae": 145.7,
+            "skill": 0.278
+          },
+          "slide_input": {
+            "n": 4383,
+            "mae": 146.8,
+            "skill": 0.2728
+          },
+          "recent_miss": {
+            "n": 4383,
+            "mae": 146.1,
+            "skill": 0.2761
+          },
+          "slide_input+recent_miss": {
+            "n": 4383,
+            "mae": 147.1,
+            "skill": 0.2714
+          },
+          "relative_start": {
+            "n": 4383,
+            "mae": 145.9,
+            "skill": 0.277
+          },
+          "relative_start+slide_input": {
+            "n": 4383,
+            "mae": 146.6,
+            "skill": 0.2739
+          },
+          "relative_start+recent_miss": {
+            "n": 4383,
+            "mae": 146.5,
+            "skill": 0.274
+          },
+          "oracle_slide": {
+            "n": 4383,
+            "mae": 145.5,
+            "skill": 0.2792
+          }
+        },
+        "2026_by_start_week": {
+          "1": {
+            "base": 0.3223,
+            "slide_input": 0.328,
+            "recent_miss": 0.3223,
+            "slide_input+recent_miss": 0.328,
+            "relative_start": 0.3276,
+            "relative_start+slide_input": 0.3258,
+            "relative_start+recent_miss": 0.3276,
+            "oracle_slide": 0.3252
+          },
+          "2": {
+            "base": 0.3216,
+            "slide_input": 0.3156,
+            "recent_miss": 0.3216,
+            "slide_input+recent_miss": 0.3156,
+            "relative_start": 0.3058,
+            "relative_start+slide_input": 0.3114,
+            "relative_start+recent_miss": 0.3058,
+            "oracle_slide": 0.3214
+          },
+          "3": {
+            "base": 0.3194,
+            "slide_input": 0.3101,
+            "recent_miss": 0.3194,
+            "slide_input+recent_miss": 0.3101,
+            "relative_start": 0.3211,
+            "relative_start+slide_input": 0.3023,
+            "relative_start+recent_miss": 0.3211,
+            "oracle_slide": 0.32
+          },
+          "4": {
+            "base": 0.2724,
+            "slide_input": 0.2772,
+            "recent_miss": 0.2459,
+            "slide_input+recent_miss": 0.2484,
+            "relative_start": 0.2758,
+            "relative_start+slide_input": 0.2807,
+            "relative_start+recent_miss": 0.2361,
+            "oracle_slide": 0.2713
+          },
+          "5": {
+            "base": 0.2432,
+            "slide_input": 0.2305,
+            "recent_miss": 0.2397,
+            "slide_input+recent_miss": 0.2334,
+            "relative_start": 0.2488,
+            "relative_start+slide_input": 0.2309,
+            "relative_start+recent_miss": 0.2402,
+            "oracle_slide": 0.2403
+          },
+          "6": {
+            "base": 0.2967,
+            "slide_input": 0.2777,
+            "recent_miss": 0.2986,
+            "slide_input+recent_miss": 0.2827,
+            "relative_start": 0.2897,
+            "relative_start+slide_input": 0.2677,
+            "relative_start+recent_miss": 0.2909,
+            "oracle_slide": 0.2957
+          },
+          "7": {
+            "base": 0.1703,
+            "slide_input": 0.1632,
+            "recent_miss": 0.1769,
+            "slide_input+recent_miss": 0.1699,
+            "relative_start": 0.1746,
+            "relative_start+slide_input": 0.1802,
+            "relative_start+recent_miss": 0.1865,
+            "oracle_slide": 0.1783
+          },
+          "8": {
+            "base": 0.2585,
+            "slide_input": 0.2524,
+            "recent_miss": 0.2607,
+            "slide_input+recent_miss": 0.2559,
+            "relative_start": 0.2519,
+            "relative_start+slide_input": 0.2636,
+            "relative_start+recent_miss": 0.2576,
+            "oracle_slide": 0.2591
+          },
+          "9": {
+            "base": 0.2306,
+            "slide_input": 0.2306,
+            "recent_miss": 0.2365,
+            "slide_input+recent_miss": 0.2328,
+            "relative_start": 0.2349,
+            "relative_start+slide_input": 0.243,
+            "relative_start+recent_miss": 0.2437,
+            "oracle_slide": 0.2378
+          }
+        }
+      },
+      "6": {
+        "selection": {
+          "base": {
+            "n": 10557,
+            "mae": 266.1,
+            "skill": 0.2806
+          },
+          "slide_input": {
+            "n": 10557,
+            "mae": 266.4,
+            "skill": 0.2799
+          },
+          "recent_miss": {
+            "n": 10557,
+            "mae": 270.2,
+            "skill": 0.2696
+          },
+          "slide_input+recent_miss": {
+            "n": 10557,
+            "mae": 269.8,
+            "skill": 0.2705
+          },
+          "relative_start": {
+            "n": 10557,
+            "mae": 269.1,
+            "skill": 0.2724
+          },
+          "relative_start+slide_input": {
+            "n": 10557,
+            "mae": 269.5,
+            "skill": 0.2713
+          },
+          "relative_start+recent_miss": {
+            "n": 10557,
+            "mae": 273.5,
+            "skill": 0.2605
+          },
+          "oracle_slide": {
+            "n": 10557,
+            "mae": 266.7,
+            "skill": 0.279
+          }
+        },
+        "check": {
+          "base": {
+            "n": 5520,
+            "mae": 201.4,
+            "skill": 0.3135
+          },
+          "slide_input": {
+            "n": 5520,
+            "mae": 201.8,
+            "skill": 0.3119
+          },
+          "recent_miss": {
+            "n": 5520,
+            "mae": 203.0,
+            "skill": 0.3079
+          },
+          "slide_input+recent_miss": {
+            "n": 5520,
+            "mae": 204.6,
+            "skill": 0.3025
+          },
+          "relative_start": {
+            "n": 5520,
+            "mae": 200.8,
+            "skill": 0.3153
+          },
+          "relative_start+slide_input": {
+            "n": 5520,
+            "mae": 201.3,
+            "skill": 0.3138
+          },
+          "relative_start+recent_miss": {
+            "n": 5520,
+            "mae": 202.5,
+            "skill": 0.3097
+          },
+          "oracle_slide": {
+            "n": 5520,
+            "mae": 200.3,
+            "skill": 0.3171
+          }
+        },
+        "2026": {
+          "base": {
+            "n": 2857,
+            "mae": 206.9,
+            "skill": 0.3506
+          },
+          "slide_input": {
+            "n": 2857,
+            "mae": 209.2,
+            "skill": 0.3437
+          },
+          "recent_miss": {
+            "n": 2857,
+            "mae": 206.9,
+            "skill": 0.3506
+          },
+          "slide_input+recent_miss": {
+            "n": 2857,
+            "mae": 209.2,
+            "skill": 0.3437
+          },
+          "relative_start": {
+            "n": 2857,
+            "mae": 207.2,
+            "skill": 0.3497
+          },
+          "relative_start+slide_input": {
+            "n": 2857,
+            "mae": 208.9,
+            "skill": 0.3446
+          },
+          "relative_start+recent_miss": {
+            "n": 2857,
+            "mae": 207.2,
+            "skill": 0.3497
+          },
+          "oracle_slide": {
+            "n": 2857,
+            "mae": 206.3,
+            "skill": 0.3527
+          }
+        },
+        "2026_by_start_week": {
+          "1": {
+            "base": 0.406,
+            "slide_input": 0.4013,
+            "recent_miss": 0.406,
+            "slide_input+recent_miss": 0.4013,
+            "relative_start": 0.395,
+            "relative_start+slide_input": 0.3956,
+            "relative_start+recent_miss": 0.395,
+            "oracle_slide": 0.4054
+          },
+          "2": {
+            "base": 0.3619,
+            "slide_input": 0.3553,
+            "recent_miss": 0.3619,
+            "slide_input+recent_miss": 0.3553,
+            "relative_start": 0.355,
+            "relative_start+slide_input": 0.348,
+            "relative_start+recent_miss": 0.355,
+            "oracle_slide": 0.3602
+          },
+          "3": {
+            "base": 0.3607,
+            "slide_input": 0.3433,
+            "recent_miss": 0.3607,
+            "slide_input+recent_miss": 0.3433,
+            "relative_start": 0.3665,
+            "relative_start+slide_input": 0.363,
+            "relative_start+recent_miss": 0.3665,
+            "oracle_slide": 0.3618
+          },
+          "4": {
+            "base": 0.3213,
+            "slide_input": 0.3244,
+            "recent_miss": 0.3213,
+            "slide_input+recent_miss": 0.3244,
+            "relative_start": 0.3217,
+            "relative_start+slide_input": 0.3296,
+            "relative_start+recent_miss": 0.3217,
+            "oracle_slide": 0.3249
+          },
+          "5": {
+            "base": 0.3091,
+            "slide_input": 0.3061,
+            "recent_miss": 0.3091,
+            "slide_input+recent_miss": 0.3061,
+            "relative_start": 0.3182,
+            "relative_start+slide_input": 0.3028,
+            "relative_start+recent_miss": 0.3182,
+            "oracle_slide": 0.3176
+          },
+          "6": {
+            "base": 0.3257,
+            "slide_input": 0.3134,
+            "recent_miss": 0.3257,
+            "slide_input+recent_miss": 0.3134,
+            "relative_start": 0.3262,
+            "relative_start+slide_input": 0.3116,
+            "relative_start+recent_miss": 0.3262,
+            "oracle_slide": 0.3287
+          }
+        }
+      }
+    }
+  }
+}
