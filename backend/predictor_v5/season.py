@@ -6,7 +6,12 @@ the thelab database with ``sql/start_values.sql`` into
 ``data/start_values_<season>.csv`` (2026: Backchannel model
 ``baseline-hl28-v1``, 528 players). Backchannel's scale shrinks every season
 (stars started near 8,000 in 2022, 5,000 in 2025 and 2,900 in 2026), so read
-its predictions as a change from the player's own start value. Every player gets two predictions, one
+its predictions as a change from the player's own start value. The
+Backchannel model reads each start value relative to its season's board
+(``REFERENCE`` over the median start value of the top ``TOP`` players with
+``MIN_TRADES``+ trades; see ``season_relative.py``), so a new season's
+smaller scale doesn't put its stars where lower-tier players sat in
+training. Every player gets two predictions, one
 per label source, each starting from that source's own pre-season value:
 
 - ``backchannel``: model trained on Backchannel trade-derived values
@@ -27,6 +32,7 @@ from datetime import date
 from functools import cached_property
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from predictor_v5.data import POSITIONS
@@ -46,18 +52,26 @@ MIN_TRADES = 5
 # this date.
 CUTOFFS = {2026: date(2026, 9, 9)}
 
+# Backchannel start values are rescaled so the season's top-TOP median sits
+# at REFERENCE. A common rescale leaves the log-change target unchanged.
+TOP = 24
+REFERENCE = 10_000.0
+UNCLIPPED = 1e12
+
 SOURCES = {
     "backchannel": {
         "label": "Backchannel",
         "train_seasons": [2022, 2023, 2024, 2025],
         "value_column": "bc_value",
         "date_column": "bc_date",
+        "relative": True,
     },
     "ktc": {
         "label": "KTC",
         "train_seasons": [2020, 2021, 2022, 2023, 2024, 2025],
         "value_column": "ktc_value",
         "date_column": "ktc_date",
+        "relative": False,
     },
 }
 
@@ -70,16 +84,42 @@ def label_source(name: str):
     raise ValueError(f"Unknown source {name!r}")
 
 
+def board_top(values, trades, min_trades: int = MIN_TRADES, top: int = TOP) -> float:
+    """Median of the ``top`` highest values among players with ``min_trades``+ trades."""
+    values, trades = np.asarray(values, float), np.asarray(trades, float)
+    keep = values[(trades >= min_trades) & (values > 0)]
+    return float(np.median(np.sort(keep)[-top:]))
+
+
+def board_tops(labels_path: Path = BACKCHANNEL_LABELS, min_trades: int = MIN_TRADES, top: int = TOP) -> dict[int, float]:
+    """Season -> its board top, from the start values of the Backchannel labels."""
+    raw = pd.read_csv(labels_path)
+    return {int(s): board_top(g["start_value"], g["start_trades_window"], min_trades, top) for s, g in raw.groupby("season")}
+
+
+def rescale(df: pd.DataFrame, tops: dict[int, float]) -> tuple[pd.DataFrame, np.ndarray]:
+    """Start (and end) values times REFERENCE / the season's board top, and that factor."""
+    factor = REFERENCE / df["season"].map(tops).to_numpy(float)
+    out = df.copy()
+    out["start_value"] = df["start_value"] * factor
+    if "end_value" in out:
+        out["end_value"] = df["end_value"] * factor
+    return out, factor
+
+
 def train_source_model(name: str, seasons: list[int] | None = None) -> WhatIfModelV2:
     source = label_source(name)
     df = build_dataset_v2(source)
     df = df[df["season"].isin(seasons or SOURCES[name]["train_seasons"])]
+    if SOURCES[name]["relative"]:
+        df, _ = rescale(df, board_tops())
+        return WhatIfModelV2(label_source=f"{source.name}-relative", scale_max=UNCLIPPED).fit(df)
     return WhatIfModelV2(label_source=source.name, scale_max=source.scale_max).fit(df)
 
 
 def load_or_train(name: str, artifacts: Path = ARTIFACTS) -> WhatIfModelV2:
     """The saved season-tool model for a source, trained and saved if missing."""
-    path = artifacts / f"season_{name}_v2.joblib"
+    path = artifacts / (f"season_{name}_relative_v2.joblib" if SOURCES[name]["relative"] else f"season_{name}_v2.joblib")
     if path.exists():
         model = WhatIfModelV2.load(path)
         if getattr(model, "band_offsets", None):
@@ -131,6 +171,11 @@ class SeasonTool:
     @cached_property
     def models(self) -> dict[str, WhatIfModelV2]:
         return {name: load_or_train(name, self.artifacts) for name in SOURCES}
+
+    @cached_property
+    def board_top(self) -> float:
+        """This season's Backchannel board top, from the start values."""
+        return board_top(self.players["bc_value"].fillna(0), self.players["bc_trades"].fillna(0))
 
     @cached_property
     def prior_points(self) -> dict[str, float]:
@@ -221,8 +266,10 @@ class SeasonTool:
                 }
             )
             model = self.models[name]
-            values = model.predict(rows)
-            band = model.predict_band(rows)
+            factor = REFERENCE / self.board_top if SOURCES[name]["relative"] else 1.0
+            rows["start_value"] = start * factor
+            values = model.predict(rows) / factor
+            band = {q: b / factor for q, b in model.predict_band(rows).items()}
             low_q, high_q = min(band), max(band)
             src["predictions"] = [
                 {
@@ -235,6 +282,8 @@ class SeasonTool:
                 for p, v, lo, hi in zip(points, values, band[low_q], band[high_q])
             ]
             src["train_seasons"] = model.train_seasons
+            if SOURCES[name]["relative"]:
+                src["board_top"] = round(self.board_top)
             src["band"] = {
                 "low_quantile": low_q,
                 "high_quantile": high_q,

@@ -1184,7 +1184,8 @@ python -m predictor_v5 season --player "Ja'Marr Chase" --sweep 150,250,350   # f
 
 The tool uses the v2 model with its 80% band (sections above). Games
 default to 17 and the player's 2025 points come from the stats archive. Cached models are
-`artifacts/season_<source>_v2.joblib`.
+`artifacts/season_ktc_v2.joblib` and
+`artifacts/season_backchannel_relative_v2.joblib`.
 
 Each player gets two predictions, each from its own source's start value:
 
@@ -1199,6 +1200,41 @@ database with `sql/start_values.sql` (Backchannel model `baseline-hl28-v1`;
 
 Backchannel's value scale shrinks every season: well-traded stars started
 near 8,000 in 2022, 5,000 in 2025 and 2,900 in 2026. Read its predictions as
-a change from the player's own start value. Re-levelling each season's values
-to a common anchor didn't help on the 2025 holdout (skill 43% vs 45%), so the
-model uses the raw values.
+a change from the player's own start value. Since 2026-12-01 the Backchannel
+model reads the start value relative to its season's board (next section).
+
+### Backchannel start relative to the board (2026-12-01)
+
+The short-window models got most of their 2026 Backchannel skill back by
+reading the start value relative to the board (`slide.py`), so the season
+model now does the same: each season's start and end values are multiplied
+by 10,000 over its board top (the median start value of its top 24 players
+with 5+ trades), the model trains on that, and predictions are divided back.
+The target, the log change, doesn't move under a common rescale; only the
+start-value input becomes relative. `season_relative.py` scores it against
+plain v2 on v2's folds (train on every earlier season):
+
+```bash
+python -m predictor_v5.season_relative evaluate   # artifacts/season_relative_eval.json
+```
+
+| Skill vs no change | v2 | relative |
+|---|---|---|
+| 2022 | 0.425 | 0.449 |
+| 2023 | 0.511 | 0.514 |
+| 2024 | 0.440 | 0.516 |
+| 2025 | **0.498** | 0.477 |
+| Selection 2022–24 | 0.460 | **0.493** |
+| All four folds (n 1,272) | 0.468 | **0.490** |
+
+Bands cover 80–83% for both. Relative wins the selection years by 3 points
+and loses the 2025 check by 2, which matches the earlier re-levelling try
+(43% vs 45% on 2025). What decided it is 2026: the board top is 1,922
+against 3,275 in 2025 and 4,000–4,600 in 2022–24, so plain v2 reads 2026's stars as
+mid-tier players and predicts a median **+2.7%** change for the 346 traded
+players at a full 17 games and their 2025 points. The relative model
+predicts **−21%**. Backchannel's own 2026 values have already fallen a
+median 10.6% from week 1 to week 12 for players with 5+ trades (902
+players, `data/bc_weekly_2026.csv`), so v2's direction is wrong and the
+relative model's is right.
+
