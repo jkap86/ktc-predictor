@@ -423,6 +423,276 @@ drift is not grounds for a rewrite, so `start_values_2026.csv` remains
 Verification: all 131 predictor tests passed, including marked scratch-DB
 SQL tests; Ruff passed. The optional-PyArrow warning remains non-fatal.
 
+## 2019 stats experiment (2026-10-27): 2019 lowers skill; nothing changed
+
+KTC labels start in 2020, so 2019 is the one season the MFL labels could add.
+`training-data.zip` had no 2019 stats, which is why 2019 never became a row.
+`scripts/add_2019_stats.py` writes `data/training-data-2019.zip`, a copy with a
+2019 season for the zip's own players from Sleeper's weekly `pts_ppr`. The
+sealed protocols hash the original zip, so it is untouched. The docstring
+says how each field matches the zip's own definitions.
+
+Built from the frozen refreshed v1 raw export, the labels gain 374 2019 rows
+(246 with 5+ trades), and 2020–2025 are byte-identical to
+`backchannel_labels_2019_2025_mfl.csv`. With 2019 present, the 5-season window
+becomes eligible in `compare-labels`, and it scores 44.4% on 2024 against the
+4-season window's 48.0%. Selection still picks 2021–24, so the gate result is
+the same as on 2026-10-24
+(`artifacts/backchannel_label_experiments_mfl_with2019.json`).
+
+A sweep over every test season, with skill on the MFL labels at 5+ trades,
+shows that adding 2019 lowers skill everywhere except 2021, where the window
+was only one season:
+
+| Test | 2019 added to the best window | Without 2019 | With 2019 |
+| --- | --- | --- | --- |
+| 2021 | 2020 | 25.2% | 26.1% |
+| 2022 | 2020–21 | 44.8% | 41.1% |
+| 2023 | 2020–22 | 52.2% | 46.3% |
+| 2024 | 2020–23 | 48.0% | 44.4% |
+| 2025 | 2021–24 / 2020–24 | 46.1% / 45.5% | 44.0% |
+
+The 2019 rows are not used anywhere, and no promotion follows from this.
+
+A follow-up on 2026-10-28 tested whether a shifting value scale explains
+this. Each season's values were re-scaled three ways: by the mean of its top
+30 start values, by the top 10 within each position, and as within-season
+percentiles. The sweep was then rerun. The scale does vary (top-30 means run
+3,271–4,822, with no steady trend), but re-scaling is not the fix:
+
+| Test | Best window, unscaled | Best window, re-scaled (best of three) | All seasons, unscaled | All seasons, re-scaled (best of three) |
+| --- | --- | --- | --- | --- |
+| 2022 | 44.8% | 42.6% | 41.1% | 37.1% |
+| 2023 | 52.2% | 50.4% | 46.3% | 46.7% |
+| 2024 | 48.0% | 51.2% | 44.4% | 46.4% |
+| 2025 | 46.1% | 44.5% | 44.0% | 44.5% |
+
+Re-scaling helps 2024 and hurts the other three seasons. Training on every
+season, 2019 included, never wins any season.
+
+## Informational MFL-versus-KTC head-to-head (2026-10-28)
+
+This ran on matched players with 5+ MFL trades and KTC values between 0 and
+9,999. Both sources were trained on the same window from the original zip
+(2020–2025) and scored on their own targets, as protocol #7 scores them. 2025
+is reused, so this is informational only.
+
+| Test | Window | n | MFL skill | KTC skill | MFL, drift-adjusted |
+| --- | --- | --- | --- | --- | --- |
+| 2023 | 2020–22 | 235 | 51.7% | 27.9% | 41.8% |
+| 2024 | 2020–23 | 305 | 47.7% | 33.6% | 34.7% |
+| 2025 | 2021–24 | 352 | 45.6% | 36.7% | 34.7% |
+
+MFL values drift down by a median of about 10% a season, against 1–4% for KTC
+on the same players. The no-change baseline misses that drift, and the model
+learns it. Measured against start × the training median change, MFL's lead
+is +13.9 points in 2023, +1.1 in 2024 and −2.0 in 2025. KTC's figures barely
+move, since its drift is near zero. Player moves correlate at 0.69–0.74
+between the sources. A model trained on MFL predicts KTC's moves poorly
+(−2% to 21% skill), so the two do not agree on which players rose.
+
+Protocol #7 gates on own-target skill against no change, so MFL's drift
+favours it there. A pass there should be read with this in mind.
+
+## How much of each source's movement points explain (2026-10-28)
+
+The goal is to predict the movement in value from fantasy points, with either
+source as the measuring stick. This run used the same matched players as the
+section above. The target is each player's log change minus that season's
+median change, so league-wide drift is removed. The same model was fitted
+with and without the `points` feature. The test-season median comes from the
+outcome itself, so these scores measure relative movement only.
+
+| Test | n | MFL log-MAE, points / no points / no change | KTC log-MAE, points / no points / no change | Error cut by points, MFL / KTC |
+| --- | --- | --- | --- | --- |
+| 2023 | 235 | 0.253 / 0.345 / 0.383 | 0.218 / 0.323 / 0.305 | 26.6% / 32.7% |
+| 2024 | 305 | 0.236 / 0.352 / 0.355 | 0.181 / 0.257 / 0.254 | 32.9% / 29.5% |
+| 2025 | 352 | 0.229 / 0.350 / 0.351 | 0.174 / 0.244 / 0.233 | 34.6% / 28.9% |
+
+Prediction-to-outcome correlation with points runs 0.76–0.81 for MFL and
+0.71–0.78 for KTC. Without points it is 0.30–0.46 and 0.06–0.24. Both sources
+carry a similar points signal. MFL's is slightly stronger in 2024–2025, and
+its moves are larger (no-change error 0.35 against 0.24).
+
+## Pooled MFL + KTC training (2026-10-28)
+
+This uses the same drift-removed target as the section above. The start value
+is the player's within-season percentile, so both sources share one scale.
+Four models were trained on the same window: MFL only, KTC only, both pooled,
+and both pooled with a source flag. Each was scored as log-MAE on the matched
+players' own moves in each source.
+
+| Scored on | MFL only | KTC only | Pooled | Pooled + flag | No change |
+| --- | --- | --- | --- | --- | --- |
+| MFL moves, 2023–25 average | 0.238 | 0.277 | 0.245 | 0.238 | 0.363 |
+| KTC moves, 2023–25 average | 0.204 | 0.201 | 0.194 | 0.196 | 0.265 |
+
+Pooling with the flag matches MFL-only on MFL moves and beats KTC-only on KTC
+moves by about 2.5% (2.9% without the flag). The MFL-only model predicts KTC
+moves almost as well as KTC's own model, and better in 2023 and 2024. The KTC
+model does not transfer to MFL. With the drift and the scale removed, the
+two sources largely agree. The poor transfer in the head-to-head section came
+from MFL's drift, not from disagreement about players.
+
+## Wider MFL load (2026-11-03 to 11-13): older seasons stop hurting
+
+The first MFL loads read only two 1,500-league slices of each season's search
+hits. Loading the rest for 2019–2021, plus 2018 from nothing, took the MFL
+corpus in local thelab to 744 / 1,093 / 1,693 / 2,101 league-seasons for
+2018–2021 (15.8k / 25.3k / 30.9k / 39.6k trades). v1 history was revised to
+revision 4 for 2019–2021 and created for 2018 (2017-12-01 to 2019-01-15).
+
+`data/backchannel_labels_2019_2025_mfl_wide.csv` is the v1 export of that
+corpus (raw SHA-256
+`9a61216f3f8d227e8fe506a647e53ff850d02400c6b797122a1d918b825291b8`), built
+against `training-data-2019.zip`. 2022–2025 rows are unchanged. Trades behind
+a 2019–2021 start value roughly doubled (medians 34/46/65 → 63/82/103), and the
+rows with 5+ trades went 246/281/320 → 267/320/349.
+
+Leave-one-season-out skill with drift removed, old labels → wide labels:
+2019 −2.2% → 10.0%, 2020 30.2% → 33.4%, 2021 20.3% → 20.2%, 2024 31.1% →
+34.7%, 2025 33.8% → 36.0%. In the window sweep a 2020-start window is now
+the best for both 2024 (49.7% vs 48.0% old) and 2025 (47.5% vs 46.1%), and
+adding 2019 costs 2–4 points instead of 4–6. 2018 has no stats row and no
+label export yet.
+
+`compare-labels` on the wide labels
+(`artifacts/backchannel_label_experiments_mfl_wide.json`) selects 2021–24 on
+2024 validation (49.75% vs 47.84% for 3 seasons and 45.39% for 5) and gains
+2.86 / 3.06 points over the control on the two targets, against +2.51 / +2.59
+on 2026-10-24. Final own-target skill 46.39% vs 43.61%. `promotion_authorized`
+stays false: 2025 is reused.
+
+## Standard-board (1QB) MFL load (2026-11-13 to 11-15)
+
+The first MFL loads were superflex only (`mfl:load` defaults to
+`--lineups=superflex`). Loading the standard-board dynasty leagues for
+2019–2021 took the corpus to 4,192 / 4,767 / 5,118 league-seasons (84k / 88k /
+89k trades) and v1 history to revision 5. The standard board, which had six
+evidenced players on 2019-09-09 before, now has about 750 a season.
+
+`sql/backchannel_labels_standard.sql` is the label export with
+`board = 'standard'`; `data/backchannel_labels_2019_2025_mfl_standard.csv`
+is its v1 build (raw SHA-256
+`d04cf21b3376da8ee66afc49e8c2db9f8ec7259a2f0b649792e6239fd9756230`).
+`data/backchannel_labels_2019_2025_mfl_full.csv` is the superflex export
+from the same revision (raw
+`8fc3d0554d285ad3f4541697709bc16193510548543924ed7d4458cbe7fce783`); it is
+row-for-row identical to the 11-13 `_wide` file, so the boards are fitted
+apart and the superflex results above stand.
+
+| Standard board | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Rows with 5+ trades | 291 | 316 | 341 | 43 | 94 | 174 | 193 |
+| Median trades behind a start | 157 | 132 | 110 | 6 | 7 | 9 | 9 |
+| LOSO skill, drift removed | 17% | 17% | 11% | −16% | 14% | 3% | 13% |
+| Superflex LOSO skill | 10% | 33% | 20% | 23% | 43% | 35% | 36% |
+
+The standard board is thin after 2021 (MFL's 120-league samples, few Sleeper
+1QB dynasty trades), and its moves are harder to predict from points
+everywhere. On matched players the boards agree on where a player starts
+(percentile correlation 0.81–0.95) but only loosely on how they move (0.27–
+0.69); QBs are 5–24% of the standard top 50 against 5–36% superflex.
+
+Pooled training (percentile start, source flag, 4-season window, matched
+players with 5+ trades on both boards and a KTC value; log-MAE, 2023–25
+average): on superflex moves sf-only 0.176, sf+std 0.173, sf+std+ktc 0.176;
+on KTC moves ktc-only 0.166, sf+std 0.162, sf+std+ktc 0.158; on standard
+moves std-only 0.270, sf+std 0.288, no change 0.281. Adding the standard
+board gains a point or two on the superflex and KTC tasks and nothing on its
+own; the standard market is a separate, noisier target.
+
+## Drift-split model (2026-11-20): the split is clean, the drift forecast is the hard part
+
+`drift_model.py` fits v2's relative model on `log(end / start) - season
+median` and adds one drift per fitted model (the mean of the training
+seasons' medians, or the last season's), so `end = start * exp(drift +
+relative)`. `evaluate` runs v2's folds for both and an oracle that swaps the
+estimated drift for the season's best single shift. Skill against no change:
+
+| Source, folds | v2 | split, mean drift | split, last drift | oracle shift |
+| --- | --- | --- | --- | --- |
+| MFL superflex, 2020–25 | 0.393 | 0.389 | 0.400 | 0.474 |
+| KTC, 2021–25 | 0.337 | 0.335 | 0.337 | 0.346 |
+
+On MFL the median log change by season was +0.08 (2019), −0.12, −0.08,
+−0.12, −0.14, −0.15, −0.11 (2020–25); the best shift once the relative part
+is in runs −0.04 to −0.13 and does not track the previous season. v2's trees
+already absorb an average drift through the start-value intercept, so
+splitting it out changes little on its own; the oracle says a drift forecast
+that was right would be worth about 8 points on MFL and 1 on KTC. The split
+is kept for what it makes explicit (the per-source slide, the portable
+relative part) and for cross-source comparison, not for accuracy. The
+season tool stays on v2. Artifacts:
+`artifacts/{mfl_sf,ktc}_drift_split_{mean,last}_eval.json`.
+
+## Features and tuning (2026-11-21): a point or two each, not the lever
+
+Added one at a time to v2's feature set on the 2022–25 folds. Trade values
+(superflex): `last_4_vs_season` +1.3 points of skill, a 90-day market
+momentum feature (`log(start / value 90 days earlier)` from the local history)
++0.9, `boom_rate` +0.4, together +0.9; snap share, targets, draft slot,
+experience, weekly consistency and the KTC trend fields are zero or negative.
+KTC: `positional_competition` +1.1, `years_exp` +0.6, `receptions` +0.5, the
+best four together +0.5. A 162-setting grid over learning rate, leaves,
+rounds, leaf size and loss finds +1.6 on each source as the best of 162 on
+the test years, with opposite directions (trade values: 31 leaves, squared
+error; KTC: 7 leaves, 600 rounds), so the honest gain is under a point. The
+window test on the same folds gives 2–4 points per clean season from 2020
+on, and −1 to −2 for 2019. Per-season data depth and a weekly-sequence
+model are the remaining levers; the feature and tuning scripts are not kept.
+
+## Weekly-sequence model (2026-11-23): quarter sums beat the season total
+
+`weekly_model.py` gives v2's learner the shape of the season on top of v2's
+features. Four encodings were tried on v2's folds (`--sequence`): the raw 18
+weekly totals, three shape summaries (`late_form`, `trend`, `boom_weeks`),
+four quarter sums (weeks 1-4, 5-8, 9-13, 14-18), and quarters plus shape.
+Every weekly or quarter total is monotone increasing, so more points in any
+stretch never lowers the prediction (to within the ~0.05% that
+`absolute_error`'s leaf refit allows).
+
+| Source, folds | v2 | quarters | raw 18 weeks |
+| --- | --- | --- | --- |
+| Trade values, superflex, 2020–25 | 0.393 | **0.410** | 0.387 |
+| Trade values, 2023 / 2024 / 2025 | 0.531 / 0.506 / 0.493 | 0.536 / 0.556 / 0.530 | 0.515 / 0.534 / 0.517 |
+| KTC, 2021–25 | 0.337 | **0.349** | 0.319 |
+| KTC, 2023 / 2024 / 2025 | 0.394 / 0.381 / 0.389 | 0.398 / 0.371 / 0.419 | 0.355 / 0.338 / 0.381 |
+
+On the 2022–25 folds alone (the same cut as the feature ablation) quarters
+add 2.6 points on the trade values (0.498 → 0.524), shape summaries 2.5, and
+the two together 2.2; on KTC none of them help (0.365 → 0.363 quarters) and
+the raw weeks cost 3 points on both. Stronger regularisation did not rescue
+the raw sequence. So the market reads when the points came, at a coarse
+grain, and roughly 1,000 training rows cannot support finer.
+
+Quarters are the default. The season tool is unchanged: its user gives one
+projected total, so a weekly profile sampled from the total (or quarters
+entered directly) would have to come first. `--value-weeks k --value-path
+<csv>` adds the player's own value path through week k for a mid-season
+update, a different task not yet evaluated. Artifacts:
+`artifacts/{mfl_sf,ktc}_weekly_{quarters,weeks}_eval.json`.
+
+### Quarters from a total alone (2026-11-23): the gain needs the real line
+
+Before wiring quarters into the season tool, the folds were rerun with the
+test rows' quarters replaced by quarters derived from the total only, the
+way the tool would have to: the position's mean quarter shares, shares by
+position and games bucket, and an average over the 25 nearest training
+players' actual shares (by position, points and games) applied to this total.
+
+| 2022–25 folds | v2 | actual quarters | pos shares | pos × games shares | 25-nearest profiles |
+| --- | --- | --- | --- | --- | --- |
+| Trade values | 0.498 | 0.524 | 0.486 | 0.494 | 0.501 |
+| KTC | 0.366 | 0.370 | 0.362 | 0.365 | 0.374 |
+
+The gain is the timing itself; a profile guessed from the total gives it
+back (+0.2 and +0.8 for the nearest-profile ensemble, inside the noise). So
+the quarters model is not promoted behind the one-number interface. Where it
+earns its place is a tool that asks when the points come (quarters, or a
+shape preset such as fast start, late surge, even, or a missed stretch) and
+shows how the timing moves the value; the season tool stays on v2.
+
 ## Independent 2026 MFL-versus-KTC replacement protocol
 
 `predictor_v5.ktc_replacement_2026` is a separate, pre-outcome protocol.
