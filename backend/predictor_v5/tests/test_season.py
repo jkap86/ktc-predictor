@@ -89,3 +89,20 @@ def test_predict_takes_projected_games(tool):
     assert tool.predict("3", [200], age=27)["prior_points"] == 0.0  # no prior season on file
     with pytest.raises(ValueError):
         tool.predict("1", [200], games=-1)
+
+
+def test_backchannel_reads_start_relative_to_the_board(tool, tmp_path):
+    # Board top: median of the traded players' values (6000 and 5000).
+    assert tool.board_top == 5500
+    out = tool.predict("1", [100, 300])
+    assert out["backchannel"]["board_top"] == 5500 and "board_top" not in out["ktc"]
+    # Halving every value on the board halves the predictions: the model
+    # sees the same relative start.
+    half = tmp_path / "start_values_2026.csv"
+    df = tool.players.drop(columns=["age"]).copy()
+    df["bc_value"] = df["bc_value"] / 2
+    df.to_csv(half, index=False)
+    small = SeasonTool(season=2026, start_values_path=half)
+    small.models, small.prior_points = tool.models, tool.prior_points
+    for a, b in zip(out["backchannel"]["predictions"], small.predict("1", [100, 300])["backchannel"]["predictions"]):
+        assert abs(b["value"] - a["value"] / 2) <= 1

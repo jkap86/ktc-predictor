@@ -1,0 +1,120 @@
+{
+  "labels": "backchannel_labels_2019_2025.csv",
+  "min_trades": 5,
+  "top": 24,
+  "board_top_by_season": {
+    "2019": 2345,
+    "2020": 6257,
+    "2021": 5220,
+    "2022": 4572,
+    "2023": 4444,
+    "2024": 4060,
+    "2025": 3275
+  },
+  "folds": {
+    "2022": {
+      "v2": {
+        "n": 273,
+        "mae": 219.4,
+        "no_change_mae": 381.4,
+        "skill": 0.4247,
+        "band_inside": 0.813
+      },
+      "relative": {
+        "n": 273,
+        "mae": 210.3,
+        "no_change_mae": 381.4,
+        "skill": 0.4485,
+        "band_inside": 0.799
+      }
+    },
+    "2023": {
+      "v2": {
+        "n": 297,
+        "mae": 183.6,
+        "no_change_mae": 375.6,
+        "skill": 0.5113,
+        "band_inside": 0.795
+      },
+      "relative": {
+        "n": 297,
+        "mae": 182.6,
+        "no_change_mae": 375.6,
+        "skill": 0.5139,
+        "band_inside": 0.791
+      }
+    },
+    "2024": {
+      "v2": {
+        "n": 341,
+        "mae": 154.0,
+        "no_change_mae": 274.9,
+        "skill": 0.4396,
+        "band_inside": 0.818
+      },
+      "relative": {
+        "n": 341,
+        "mae": 133.0,
+        "no_change_mae": 274.9,
+        "skill": 0.5163,
+        "band_inside": 0.833
+      }
+    },
+    "2025": {
+      "v2": {
+        "n": 361,
+        "mae": 104.8,
+        "no_change_mae": 208.5,
+        "skill": 0.4975,
+        "band_inside": 0.834
+      },
+      "relative": {
+        "n": 361,
+        "mae": 109.0,
+        "no_change_mae": 208.5,
+        "skill": 0.4771,
+        "band_inside": 0.795
+      }
+    }
+  },
+  "all_folds": {
+    "v2": {
+      "n": 1272,
+      "mae": 161.0,
+      "no_change_mae": 302.4,
+      "skill": 0.4677,
+      "band_inside": 0.816
+    },
+    "relative": {
+      "n": 1272,
+      "mae": 154.4,
+      "no_change_mae": 302.4,
+      "skill": 0.4896,
+      "band_inside": 0.805
+    }
+  },
+  "selection_2022_24": {
+    "v2": {
+      "n": 911,
+      "mae": 183.3,
+      "no_change_mae": 339.6,
+      "skill": 0.4604,
+      "band_inside": 0.809
+    },
+    "relative": {
+      "n": 911,
+      "mae": 172.3,
+      "no_change_mae": 339.6,
+      "skill": 0.4926,
+      "band_inside": 0.809
+    }
+  },
+  "start_2026": {
+    "board_top": 1922,
+    "players": 346,
+    "note": "full 17 games at each player's 2025 points",
+    "median_predicted_change_v2": 0.0264,
+    "median_predicted_change_relative": -0.2327,
+    "median_abs_gap": 0.2416
+  }
+}
