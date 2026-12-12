@@ -108,9 +108,12 @@ class WindowModel:
         grid point at or below it, so more points never predict less (the
         trees' monotone constraints leave tiny dips after the leaf refit).
         """
-        grid = np.arange(int(np.floor(max(points))) + 1, dtype=float)
+        # A finished window can total below 0 (fumbles, negative yards), so
+        # the grid starts at the lowest total when that is negative.
+        lo = min(0, int(np.floor(min(points))))
+        grid = np.arange(lo, int(np.floor(max(points))) + 1, dtype=float)
         curve = np.maximum.accumulate(self.estimator.predict(frame(list(grid))[self.features].to_numpy(float)))
-        idx = np.floor(np.asarray(points, float)).astype(int)
+        idx = np.floor(np.asarray(points, float)).astype(int) - lo
         return self.predict(frame(list(points)), curve[idx])
 
     def fit(self, df: pd.DataFrame) -> "WindowModel":

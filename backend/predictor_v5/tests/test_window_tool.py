@@ -82,3 +82,24 @@ def test_late_season_window_carries_the_note(tmp_path):
 def test_rejects_other_window_lengths(tmp_path):
     with pytest.raises(ValueError, match="games must be one of"):
         _inputs(tmp_path).predict("1", games=4)
+
+
+def test_finished_window_with_negative_points_still_predicts(tmp_path):
+    rows = []
+    for w in range(1, 20):
+        rows.append({
+            "player_id": "1", "name": "Test Player", "position": "RB", "team": "CIN", "birth_date": "2000-03-01",
+            "week": w, "tuesday": f"2026-W{w}", "ktc_value": 3000.0 if w <= 12 else None,
+            "ktc_date": f"2026-K{w}" if w <= 12 else None, "bc_value": None, "bc_trades": None,
+            "points": -1.0 if w <= 11 else None, "played": 1.0 if w <= 11 else None,
+        })
+    path = tmp_path / "neg.csv"
+    pd.DataFrame(rows).to_csv(path, index=False)
+    tool = WindowTool(season=2026, inputs_path=path)
+    tool.__dict__["prior_points"] = {"1": 0.0}
+    for s in ("ktc", "backchannel"):
+        for g in (3, 6):
+            tool._models[(s, g)] = _model(s, g)
+    r = tool.predict("1", games=3)
+    assert r["actual_points"] == -3.0
+    assert r["ktc"]["predictions"][0]["value"] == round(3000 * np.exp(0.002 * -3 - 0.05))
