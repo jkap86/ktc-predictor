@@ -693,6 +693,184 @@ earns its place is a tool that asks when the points come (quarters, or a
 shape preset such as fast start, late surge, even, or a missed stretch) and
 shows how the timing moves the value; the season tool stays on v2.
 
+## Short windows: 3 and 6 games (2026-11-25)
+
+`short_window.py` asks the season tool's question over the next 3 or 6
+games: value on the Tuesday before week `w`, age, position, recent form
+(season-to-date and last-3-week points per game, prior-season points, the
+value's 3-week momentum) and the points scored in weeks `w .. w+k-1` (the
+what-if), predicting the value on the Tuesday after the window. Same learner
+as v2, monotone in window points and points per game. Every start week is
+a row, so windows overlap. Folds train on seasons before the test season
+(Backchannel from 2020, KTC from 2021); 2022-24 is selection, 2025 the
+check. Nothing was tuned on 2025.
+
+Labels: Backchannel from `sql/weekly_values.sql` (`baseline-hl28-v1`
+superflex, reference value, newest revision: 5 for 2019-21, 3 for 2022-25;
+`data/weekly_values_v1_sf.csv.gz`), windows with 5+ trades at both ends;
+KTC from the zip's `weekly_ktc` (Tuesdays, weeks 1-18, so KTC windows end
+before week 18).
+
+Skill against no change, selection folds / 2025:
+
+| | Backchannel 3 games | Backchannel 6 | KTC 3 games | KTC 6 |
+| --- | --- | --- | --- | --- |
+| Windows (selection) | 16,297 | 13,007 | 13,227 | 10,557 |
+| Median move | 8.8% | 15.1% | 6.8% | 10.8% |
+| Short model | 0.317 / 0.420 | 0.391 / 0.467 | 0.227 / 0.201 | 0.281 / 0.314 |
+| Same, no window points | 0.273 / 0.353 | 0.279 / 0.335 | -0.003 / 0.045 | -0.041 / 0.014 |
+| Season model scaled to the window | 0.083 / 0.074 | 0.170 / 0.159 | 0.145 / 0.147 | 0.199 / 0.248 |
+| One league-wide drift | 0.024 / 0.015 | 0.053 / 0.036 | 0.006 / 0.010 | 0.005 / 0.011 |
+| Value swing, 25th to 75th pct window ppg | 5% | 16% | 16% | 29% |
+
+The season model on its own task, same folds and weekly labels: 0.507 /
+0.496 Backchannel, 0.342 / 0.406 KTC. Relative MAE, short model vs no
+change: Backchannel 12.3% vs 15.2% (3 games), 17.8% vs 23.9% (6); KTC 12.0%
+vs 14.2%, 18.0% vs 22.0%. The season tool asked about a window (its pace
+over a full season, the log change scaled to the window's share) gets less
+than half the dedicated model's skill, so a short tool needs its own model.
+
+The two sources fail differently:
+
+- **KTC** prices news at once. Without the window's points the model has no
+  skill at all; with them it cuts error by a fifth (3 games) to under a
+  third (6), and the points move the answer a lot (16% / 29% between a weak
+  and a strong window). Consecutive windows show no reversal (correlation
+  0.05 / -0.02), so there is no sign of label noise.
+- **Backchannel** lags. A 28-day half-life on trades means the value is
+  still catching up on earlier weeks, and that catch-up is most of the
+  skill: 0.27-0.35 without the window's points. The window's points add 4-7
+  skill points over 3 games and 11-13 over 6; over 3 games the what-if
+  barely moves the answer (5%).
+
+Backchannel noise. The median window starts on 79 trades in the 150-day
+window but ends on 6 trades in the last 14 days; 45% of 3-game labels end
+on fewer than 5. Skill rises steeply with liquidity (3 games: 0.17 at 5-19
+trades at the start, 0.21 at 20-49, 0.31 at 50-149, 0.45 at 150+; 6 games:
+0.23 / 0.29 / 0.41 / 0.49). Consecutive 6-game moves reverse for thin
+players (correlation -0.08 at 5-19 trades, -0.17 at 20-49, and -0.12 for
+windows ending on 0-4 recent trades), which puts at least 15-33% of their
+move variance down to noise; for 50+ trades they persist (+0.09 / +0.17), the
+smoother's lag. Liquid players' short moves are real; thin players' are
+partly noise and should be shown with a wide band or not at all.
+
+**Verdict.** A 6-game tool is worth building: on KTC it reaches 0.28-0.31
+skill (the season model is 0.34-0.41) with a large, monotone response to the
+points entered, and on Backchannel it works for players with 50+ trades. A
+3-game tool is weaker: KTC's moves are small (median 7%) and the model's
+gain is 0.20-0.23; Backchannel's 3-game value barely reacts to the points.
+3 games is fine as a preset of the 6-game tool's model family on KTC, not as
+a Backchannel feature. Nothing was promoted; the sealed checks are untouched.
+
+```bash
+python -m predictor_v5.short_window evaluate --source bc    # artifacts/short_window_bc_eval.json
+python -m predictor_v5.short_window evaluate --source ktc   # artifacts/short_window_ktc_eval.json
+```
+
+### Late season on its own (2026-11-25)
+
+Skill against no change on every fold (2022-25), by the week of the window's
+last game (`by_last_game_week_all_folds` in the reports):
+
+| Last game in week | 8 | 10 | 12 | 13 | 14 | 15 | 16 | 17 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| KTC, 3 games | 0.20 | 0.25 | 0.25 | 0.23 | 0.19 | 0.14 | 0.12 | 0.04 |
+| KTC, 6 games | 0.30 | 0.29 | 0.30 | 0.30 | 0.29 | 0.26 | 0.24 | 0.19 |
+| Backchannel, 3 games (no points) | 0.26 (0.21) | 0.13 (0.06) | 0.17 (0.12) | 0.14 (0.09) | 0.12 (0.06) | 0.22 (0.18) | 0.36 (0.36) | 0.46 (0.46) |
+| Backchannel trades in the last 14 days, median | 11 | 11 | 10 | 7 | 5 | 3 | 2 | 1 |
+
+Windows played entirely in weeks 14+ do behave differently. On KTC, 3-game
+skill is 0.08 there against 0.23 for the rest of the season, with moves of
+4% instead of 7%: once fantasy playoffs start, the market barely reprices on
+points. On Backchannel, trades dry up after fantasy trade deadlines (1-5 in
+the last 14 days), and the late "skill" (0.44) is the smoother settling,
+with the window's points adding nothing (0.45 without them). Looking back
+from week 14 at weeks 11-13 is a normal window: 0.23 on KTC for 3 games,
+0.30 for 6.
+
+### The 2026 slide and the shrinking scale (2026-11-30)
+
+`slide.py` tried two ways to give the window models the season's own board
+slide, both known at the window's start: the board's median weekly log
+change over the last 3 weeks as an input (`slide_input`), and adding the
+median miss of this season's windows that finished in the last 4 weeks
+(`recent_miss`). Neither helps on the 2022-25 folds (Backchannel 3 games
+0.317 base, 0.314 and 0.300; 6 games 0.391, 0.390, 0.358), and on 2026 they
+help only a little (3 games 0.106 to 0.141 / 0.197, both 0.232; 6 games
+0.089 to 0.110). The slide itself is not unusual: 2026 runs -1.6 to -2.5%
+a week, about as in 2020 and 2022.
+
+The cause was the scale. Backchannel's values shrink every season (stars
+near 5,000 in 2025, 2,300 in 2026), and `log_start` puts 2026 players where
+mid-tier players sat in training. Replacing it with the start value over
+the median of that week's top-24 board values (`relative_start`) fixes it:
+
+| Backchannel skill | 3 games: 2022-24 / 2025 / 2026 | 6 games: 2022-24 / 2025 / 2026 |
+| --- | --- | --- |
+| Base | 0.317 / 0.420 / 0.106 | 0.391 / 0.467 / 0.089 |
+| Relative start | 0.324 / 0.422 / 0.513 | 0.401 / 0.469 / 0.608 |
+| Oracle slide (true median shift) | 0.356 / 0.432 / 0.333 | 0.420 / 0.464 / 0.413 |
+
+It is as good or better on every fold and every 2026 start week (3 games:
+0.10 to 0.62 by week, against -0.01 to 0.26). KTC's scale is fixed, and
+there neither change helps (3 games 2026: 0.278 base, 0.277 relative), so
+KTC keeps the base model. The tool's Backchannel models now use the
+relative start: on 2026 through the tool, 0.514 (3 games) and 0.607 (6),
+with the 80% band holding 89-90%. Report: `artifacts/short_window_slide_eval.json`.
+
+## Short-window tool (2026)
+
+`window_tool.py`: pick a player, 3 or 6 games and the week the window
+starts. A finished window defaults to what the player scored and shows the
+predicted value, the value at their own pace (points per game so far, shrunk
+toward last season's with 3 games' weight) and the actual value after the
+window, so the gap from pace is what those games did. A window still to come
+takes the points as a what-if. Models are the study's full feature set per
+source and length, trained on every season (KTC 2021-25, Backchannel
+2020-25), with an 80% band from the last season's held-out residuals and the
+same monotone grid as v2; Backchannel's models take the start value
+relative to the week's top-24 board (above). KTC is the main source; Backchannel shows only for
+players with 50+ trades in the 150-day window. Windows starting week 14 or
+later carry a note that points move value much less then.
+
+Inputs are exported from the thelab database with `sql/window_inputs.sql`
+into `data/window_inputs_2026.csv` (KTC: the latest value within 7 days on
+or before each Tuesday; Backchannel `baseline-hl28-v1`; Sleeper full-PPR
+points). The local database no longer holds the trade corpus (2026-11-25:
+461 trades against 397k behind the 10-09 fit), so 2026 Backchannel values
+come from thelab-development instead: v1 was generated there for the
+Tuesdays 2026-09-08 to 11-24 (708k trades on 10-13; one Basic one-off each,
+about 1m40s) and exported read-only with `sql/bc_weekly.sql` into
+`data/bc_weekly_2026.csv`, which replaces the local Backchannel columns
+outright so every week comes from one corpus.
+
+2026 so far (models never saw it; weeks 1-11):
+
+| | windows | skill | with the true league drift | drift alone | 80% band holds |
+| --- | --- | --- | --- | --- | --- |
+| KTC, 3 games | 4,339 | 0.276 | 0.279 | 0.017 | 78% |
+| KTC, 6 games | 2,827 | 0.348 | 0.352 | 0.024 | 78% |
+| Backchannel, 3 games | 3,652 | 0.124 | 0.342 | 0.287 | 74% |
+| Backchannel, 6 games | 2,421 | 0.103 | 0.418 | 0.323 | 65% |
+
+Backchannel's whole board slid about 1.5-2% a week all season (median
+-5.5% over 3 games, -10% over 6) and the model expected about 60% of that,
+so it beats no change by only 10-12 points, falling from 0.28 for windows
+starting in week 1 to about 0.05 by week 9, and its band is too narrow
+(65-74% inside). Given the slide, the player signal is real: +5.5 points
+over drift alone for 3 games, +9.5 for 6. A drift estimate from the
+season's own recent weeks is the obvious fix and has not been tried.
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v season=2026 -v week1=2026-09-08 \
+  -f predictor_v5/sql/window_inputs.sql --csv -o predictor_v5/data/window_inputs_2026.csv
+python -m predictor_v5.window_tool --player "Ja'Marr Chase" --games 3                 # latest finished 3 games
+python -m predictor_v5.window_tool --player "Ja'Marr Chase" --games 6 --start-week 12 --sweep 60,90,120
+```
+
+It is also on the app's **3 / 6 Games** page (`/window`, API under
+`/api/v5/window`). Cached models are `artifacts/window_<source>_<games>.joblib`.
+
 ## Independent 2026 MFL-versus-KTC replacement protocol
 
 `predictor_v5.ktc_replacement_2026` is a separate, pre-outcome protocol.
@@ -1006,7 +1184,8 @@ python -m predictor_v5 season --player "Ja'Marr Chase" --sweep 150,250,350   # f
 
 The tool uses the v2 model with its 80% band (sections above). Games
 default to 17 and the player's 2025 points come from the stats archive. Cached models are
-`artifacts/season_<source>_v2.joblib`.
+`artifacts/season_ktc_v2.joblib` and
+`artifacts/season_backchannel_relative_v2.joblib`.
 
 Each player gets two predictions, each from its own source's start value:
 
@@ -1021,6 +1200,41 @@ database with `sql/start_values.sql` (Backchannel model `baseline-hl28-v1`;
 
 Backchannel's value scale shrinks every season: well-traded stars started
 near 8,000 in 2022, 5,000 in 2025 and 2,900 in 2026. Read its predictions as
-a change from the player's own start value. Re-levelling each season's values
-to a common anchor didn't help on the 2025 holdout (skill 43% vs 45%), so the
-model uses the raw values.
+a change from the player's own start value. Since 2026-12-01 the Backchannel
+model reads the start value relative to its season's board (next section).
+
+### Backchannel start relative to the board (2026-12-01)
+
+The short-window models got most of their 2026 Backchannel skill back by
+reading the start value relative to the board (`slide.py`), so the season
+model now does the same: each season's start and end values are multiplied
+by 10,000 over its board top (the median start value of its top 24 players
+with 5+ trades), the model trains on that, and predictions are divided back.
+The target, the log change, doesn't move under a common rescale; only the
+start-value input becomes relative. `season_relative.py` scores it against
+plain v2 on v2's folds (train on every earlier season):
+
+```bash
+python -m predictor_v5.season_relative evaluate   # artifacts/season_relative_eval.json
+```
+
+| Skill vs no change | v2 | relative |
+|---|---|---|
+| 2022 | 0.425 | 0.449 |
+| 2023 | 0.511 | 0.514 |
+| 2024 | 0.440 | 0.516 |
+| 2025 | **0.498** | 0.477 |
+| Selection 2022–24 | 0.460 | **0.493** |
+| All four folds (n 1,272) | 0.468 | **0.490** |
+
+Bands cover 80–83% for both. Relative wins the selection years by 3 points
+and loses the 2025 check by 2, which matches the earlier re-levelling try
+(43% vs 45% on 2025). What decided it is 2026: the board top is 1,922
+against 3,275 in 2025 and 4,000–4,600 in 2022–24, so plain v2 reads 2026's stars as
+mid-tier players and predicts a median **+2.7%** change for the 346 traded
+players at a full 17 games and their 2025 points. The relative model
+predicts **−21%**. Backchannel's own 2026 values have already fallen a
+median 10.6% from week 1 to week 12 for players with 5+ trades (902
+players, `data/bc_weekly_2026.csv`), so v2's direction is wrong and the
+relative model's is right.
+
