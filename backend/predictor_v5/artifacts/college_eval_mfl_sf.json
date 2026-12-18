@@ -1,0 +1,297 @@
+{
+ "labels": "csv",
+ "coverage": {
+  "rows": 1959,
+  "young_rows": 747,
+  "young_matched": 0.967,
+  "all_matched": 0.846
+ },
+ "chosen_on_2022_24": "prod/all",
+ "results": {
+  "v2": {
+   "select_young": 0.41969028326741364,
+   "select_all": 0.4859252045357836,
+   "check_young": 0.5170047906322062,
+   "check_all": 0.4862828245800912,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.194,
+    "2022": 0.339,
+    "2023": 0.438,
+    "2024": 0.473,
+    "2025": 0.517
+   }
+  },
+  "prod/all": {
+   "select_young": 0.4261973192644952,
+   "select_all": 0.48394917946535587,
+   "check_young": 0.5092976474553211,
+   "check_all": 0.4942642513725014,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.187,
+    "2022": 0.346,
+    "2023": 0.436,
+    "2024": 0.489,
+    "2025": 0.509
+   }
+  },
+  "prod/young": {
+   "select_young": 0.41974144815297654,
+   "select_all": 0.4854876421411426,
+   "check_young": 0.5101216317582664,
+   "check_all": 0.5029074819396491,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.24,
+    "2022": 0.372,
+    "2023": 0.421,
+    "2024": 0.461,
+    "2025": 0.51
+   }
+  },
+  "breakout/all": {
+   "select_young": 0.4144047505837838,
+   "select_all": 0.48665986493517166,
+   "check_young": 0.5102266578987313,
+   "check_all": 0.48827196207854673,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.173,
+    "2022": 0.321,
+    "2023": 0.447,
+    "2024": 0.464,
+    "2025": 0.51
+   }
+  },
+  "breakout/young": {
+   "select_young": 0.3988177968300307,
+   "select_all": 0.4804216677705665,
+   "check_young": 0.5108862993184122,
+   "check_all": 0.49679263519406724,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.197,
+    "2022": 0.326,
+    "2023": 0.429,
+    "2024": 0.432,
+    "2025": 0.511
+   }
+  },
+  "mates/all": {
+   "select_young": 0.41861790550297795,
+   "select_all": 0.48071276030016474,
+   "check_young": 0.5124039873261935,
+   "check_all": 0.4918920610880534,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.209,
+    "2022": 0.35,
+    "2023": 0.409,
+    "2024": 0.492,
+    "2025": 0.512
+   }
+  },
+  "mates/young": {
+   "select_young": 0.4081923269178651,
+   "select_all": 0.4830925942646489,
+   "check_young": 0.5239311192682216,
+   "check_all": 0.4989823020742149,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.227,
+    "2022": 0.375,
+    "2023": 0.391,
+    "2024": 0.457,
+    "2025": 0.524
+   }
+  },
+  "prestige/all": {
+   "select_young": 0.4130600136099387,
+   "select_all": 0.47636200258519523,
+   "check_young": 0.5308297302621806,
+   "check_all": 0.495108061739541,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.187,
+    "2022": 0.339,
+    "2023": 0.42,
+    "2024": 0.474,
+    "2025": 0.531
+   }
+  },
+  "prestige/young": {
+   "select_young": 0.40041136154439305,
+   "select_all": 0.4842238572987537,
+   "check_young": 0.5261123558599757,
+   "check_all": 0.501801119453934,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.21,
+    "2022": 0.346,
+    "2023": 0.401,
+    "2024": 0.45,
+    "2025": 0.526
+   }
+  },
+  "track/all": {
+   "select_young": 0.4040093229334871,
+   "select_all": 0.4733127088940271,
+   "check_young": 0.4963404904814914,
+   "check_all": 0.4778355418102095,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.198,
+    "2022": 0.321,
+    "2023": 0.43,
+    "2024": 0.452,
+    "2025": 0.496
+   }
+  },
+  "track/young": {
+   "select_young": 0.38597276507429634,
+   "select_all": 0.47983568218602535,
+   "check_young": 0.5031499639024261,
+   "check_all": 0.499094055016415,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.21,
+    "2022": 0.324,
+    "2023": 0.389,
+    "2024": 0.439,
+    "2025": 0.503
+   }
+  },
+  "draft/all": {
+   "select_young": 0.41718661171398974,
+   "select_all": 0.48059582106806653,
+   "check_young": 0.5120383226280882,
+   "check_all": 0.47919995945351457,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.215,
+    "2022": 0.361,
+    "2023": 0.407,
+    "2024": 0.479,
+    "2025": 0.512
+   }
+  },
+  "draft/young": {
+   "select_young": 0.42047930690495694,
+   "select_all": 0.4946364273075814,
+   "check_young": 0.5172637782062828,
+   "check_all": 0.5024784488000156,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.25,
+    "2022": 0.364,
+    "2023": 0.418,
+    "2024": 0.475,
+    "2025": 0.517
+   }
+  },
+  "college_all/all": {
+   "select_young": 0.4127359276793282,
+   "select_all": 0.47246111253854006,
+   "check_young": 0.5382020462087815,
+   "check_all": 0.49956786895675254,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.199,
+    "2022": 0.343,
+    "2023": 0.421,
+    "2024": 0.467,
+    "2025": 0.538
+   }
+  },
+  "college+track/all": {
+   "select_young": 0.4058127419306301,
+   "select_all": 0.4638826399439785,
+   "check_young": 0.5311449212072711,
+   "check_all": 0.4938812505852025,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.179,
+    "2022": 0.35,
+    "2023": 0.399,
+    "2024": 0.465,
+    "2025": 0.531
+   }
+  },
+  "mates+prestige+track/all": {
+   "select_young": 0.40286338036472336,
+   "select_all": 0.4675380088573642,
+   "check_young": 0.5296663945389393,
+   "check_all": 0.49235934171542717,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.209,
+    "2022": 0.343,
+    "2023": 0.416,
+    "2024": 0.444,
+    "2025": 0.53
+   }
+  },
+  "college_all/young": {
+   "select_young": 0.3935956996520251,
+   "select_all": 0.47674432565691194,
+   "check_young": 0.5340975252116897,
+   "check_all": 0.5051279144275538,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.211,
+    "2022": 0.357,
+    "2023": 0.378,
+    "2024": 0.443,
+    "2025": 0.534
+   }
+  },
+  "college+track/young": {
+   "select_young": 0.3960489981019828,
+   "select_all": 0.4822180180280905,
+   "check_young": 0.5044465794179309,
+   "check_all": 0.5045803208743321,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.197,
+    "2022": 0.362,
+    "2023": 0.401,
+    "2024": 0.422,
+    "2025": 0.504
+   }
+  },
+  "mates+prestige+track/young": {
+   "select_young": 0.3926613099365571,
+   "select_all": 0.4818174546019892,
+   "check_young": 0.5024873065138638,
+   "check_all": 0.5030843114287908,
+   "n_select_young": 341,
+   "n_check_young": 127,
+   "by_season_young": {
+    "2021": 0.213,
+    "2022": 0.351,
+    "2023": 0.38,
+    "2024": 0.444,
+    "2025": 0.502
+   }
+  }
+ }
+}

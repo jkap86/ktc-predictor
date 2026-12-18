@@ -1238,3 +1238,54 @@ median 10.6% from week 1 to week 12 for players with 5+ trades (902
 players, `data/bc_weekly_2026.csv`), so v2's direction is wrong and the
 relative model's is right.
 
+
+## College production, college competition and school pedigree (2026-12-18): no help
+
+Question: does what a young player did in college, how much competition he
+had on his college team, or how his school's earlier players fared tell the
+market's next move beyond v2's inputs? `college_eval.py` adds these to v2
+and scores them on v2's folds, on all players and on young players
+(`years_exp <= 2`, first and second NFL seasons), choosing on the pooled
+2022–24 folds' young-player skill and checking on 2025.
+
+Data: `data/college_features.csv`, built by
+`scripts/build_college_features.py` from SportsDataverse's cfbfastR-data
+play-level player stats (FBS games 2014–25, CC BY 4.0), nflverse draft picks
+and DynastyProcess player ids. 1,210 of 1,309 players drafted 2015 on are
+matched to their college line (92%; 96–97% of labelled young rows). Groups:
+`prod` (final/best-season production share: dominator for WR/TE, scrimmage
+share for RB, yards share for QB), `breakout` (age at a 20% share), `mates`
+(drafted same-position teammates on the final college team and their pick
+value), `prestige` (school's skill-position draftees and top-100 picks over
+the five prior drafts, power conference), `track` (the school's record from
+earlier seasons only: shrunk mean market move of its young alumni, less that
+season's median, and shrunk NFL points per game of alumni at the position),
+and `draft` (overall pick, for reference). Each given to every matched player
+(`all`) or to young rows only (`young`).
+
+Skill against no change, young players (all players in brackets):
+
+| Labels | Variant | 2022–24 (selection) | 2025 (check) |
+| --- | --- | --- | --- |
+| KTC | v2 | **0.377** (0.370) | 0.404 (0.389) |
+| KTC | best college group (`track/young`) | 0.357 (0.358) | 0.421 (0.388) |
+| KTC | all college groups | 0.321 (0.326) | 0.390 (0.387) |
+| Trade values, superflex | v2 | 0.420 (0.486) | 0.517 (0.486) |
+| Trade values, superflex | best (`prod/all`) | **0.426** (0.484) | 0.509 (0.494) |
+| Trade values, superflex | all college groups | 0.413 (0.472) | 0.538 (0.500) |
+
+On KTC every college variant is worse than v2 on the selection years (by 2 to
+6 points). On trade values the best, production share, is +0.6 on 2022–24
+and −0.8 on 2025 for young players: noise. 2025 alone flatters several
+variants on each source, but none that also wins 2022–24. Full table:
+`artifacts/college_eval_{ktc,mfl_sf}.json`.
+
+Why: the start value already prices the college résumé. Rank correlation of
+log start value with the features on young rows: production share +0.2,
+breakout age −0.25, school top-100 picks +0.27, overall pick −0.7. What is
+left over is small and, if anything, the other way: v2's out-of-fold
+residuals for young players correlate −0.08 to −0.11 with production share
+(college stars rise slightly less than v2 expects) and +0.09 to +0.12 with
+overall pick (late picks slightly more); drafted-teammate counts and school
+track record are near zero. Effects that size don't survive a few hundred
+young rows a season. v2 stays as is.
