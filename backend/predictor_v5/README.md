@@ -693,6 +693,38 @@ earns its place is a tool that asks when the points come (quarters, or a
 shape preset such as fast start, late surge, even, or a missed stretch) and
 shows how the timing moves the value; the season tool stays on v2.
 
+### Season timing as a user input (2026-12-18): not for the pre-season tool
+
+`timing_eval.py` redoes the timing choice under the selection protocol
+(encoding chosen on the pooled 2022–24 folds with actual timing, frozen,
+checked on 2025) and then feeds the test rows timing a season-tool user
+could give instead of the real weekly line: a "weeks 10–18 share" slider
+(nearest 10%), three presets (fast start / even / late surge, cut at 45% and
+55% of points in weeks 10–18), or nothing (the position's average shape).
+Models train on actual timing; v2's learner and parameters throughout.
+Backchannel is the MFL superflex labels (`_mfl_full`, 5+ trades, 2020 on).
+
+| Skill (select 2022–24 / check 2025) | Backchannel | KTC |
+| --- | --- | --- |
+| v2 | 0.498 / 0.510 | **0.370** / 0.389 |
+| quarters, actual timing | **0.514** / 0.540 | 0.366 / 0.407 |
+| halves, actual timing | 0.508 / 0.552 | 0.353 / 0.420 |
+| halves, slider | 0.505 / 0.545 | 0.348 / 0.423 |
+| halves, presets | 0.497 / 0.535 | 0.331 / 0.417 |
+| quarters, presets | 0.502 / 0.503 | 0.354 / 0.397 |
+| quarters, no answer | 0.491 / 0.480 | 0.362 / 0.377 |
+
+Chosen on 2022–24: quarters on Backchannel (+1.6 there, +3.0 on 2025) and
+plain v2 on KTC, where no timing encoding beats v2 on 2022–24 even though all
+of them beat it on 2025 alone. The answer a user could give keeps a little on
+Backchannel (slider +0.7 on 2022–24, presets about 0) and nothing on KTC,
+and a timing model whose user skips the question is worse than v2 (−0.7 /
+−3.0 on Backchannel). Before a season nobody knows when the points will come,
+so the slider would be a guess layered on the points guess. The season tool
+stays on v2. Timing earns its keep once it is observed: the short-window
+tool's recent-form inputs already use it in-season. Artifact:
+`artifacts/timing_eval.json`.
+
 ## Short windows: 3 and 6 games (2026-11-25)
 
 `short_window.py` asks the season tool's question over the next 3 or 6
