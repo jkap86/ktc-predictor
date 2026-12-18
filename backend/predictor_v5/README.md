@@ -1238,3 +1238,51 @@ median 10.6% from week 1 to week 12 for players with 5+ trades (902
 players, `data/bc_weekly_2026.csv`), so v2's direction is wrong and the
 relative model's is right.
 
+
+## Injuries, coaching/QB changes, role and contract status (2026-12-18)
+
+Question: do "qualitative" facts the market reacts to, which points don't
+show, help v2? Every fact is dated as of week 1, the start of the value
+window. `scripts/build_context_features.py` builds
+`data/context_features.csv` from nflverse (weekly rosters, injury reports,
+depth charts, games, OverTheCap contracts); `context_eval.py` scores it.
+Same protocol as before: chosen on pooled 2022-24 folds (all players),
+frozen, checked on 2025. Trade values = `_mfl_full` labels, 5+ trades, 2020 on.
+99% of labelled rows match.
+
+Skill vs no-change (2022-24 pooled / 2025):
+
+| variant | KTC | trade values |
+|---|---|---|
+| v2 | 0.365 / 0.401 | 0.491 / 0.512 |
+| injuries (week-1 status, prior IR weeks, ended on IR, major) | 0.369 / 0.404 | 0.495 / 0.513 |
+| new team / coach / starting QB | 0.378 / 0.415 | 0.489 / 0.506 |
+| role (week-1 depth rank, QB named starter) — chosen on both | **0.379 / 0.421** | 0.498 / 0.511 |
+| contract (final year, rookie deal, cap share) | 0.350 / 0.400 | 0.489 / 0.509 |
+| all four groups | 0.364 / 0.432 | 0.495 / 0.514 |
+| depth rank alone | **0.384 / 0.413** | 0.496 / 0.512 |
+| QB named week-1 starter alone | 0.372 / 0.411 | **0.499 / 0.523** |
+
+- Week-1 depth-chart rank is the one consistent signal: on KTC it gains in
+  every season (2021-25: +0.9, +2.6, +1.6, +1.8, +1.2) and every position.
+  On trade values only the QB-starter flag helps (+0.8 / +1.1).
+- Injuries: about zero overall. They help injured players a little on KTC
+  2022-24 (+2) but not in 2025; the start value already prices a known
+  injury.
+- Team/coach/QB change: +1.3 on KTC, slightly negative on trade values.
+- Contract status: zero or negative.
+- "Finishes on IR" as a what-if scenario input (not a week-1 fact): nothing;
+  games played already carries it.
+- Leakage notes: OverTheCap gives contract year only, so an in-season
+  extension could leak (contract did nothing anyway). 2025 depth charts are
+  daily snapshots; the last one before the first game is used.
+
+Verdict: the season tool stays on v2 for now. Depth rank is worth about
+1-2 points on KTC, about the size of earlier small gains, and is something a
+user could enter ("starter / backup") for a coming season.
+
+    cd backend
+    python scripts/build_context_features.py --src /tmp/nfl
+    python -m predictor_v5.context_eval --labels ktc
+    python -m predictor_v5.context_eval --labels csv:predictor_v5/data/backchannel_labels_2019_2025_mfl_full.csv \
+        --min-trades 5 --min-season 2020

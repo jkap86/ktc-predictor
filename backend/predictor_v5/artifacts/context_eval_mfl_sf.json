@@ -1,0 +1,274 @@
+{
+ "labels": "csv",
+ "coverage": {
+  "rows": 1959,
+  "matched": 0.997,
+  "injured_rows": 488,
+  "new_env_rows": 1037,
+  "by_season_matched": {
+   "2020": 0.997,
+   "2021": 0.997,
+   "2022": 0.996,
+   "2023": 0.997,
+   "2024": 0.997,
+   "2025": 0.997
+  }
+ },
+ "chosen_on_2022_24": "role",
+ "results": {
+  "v2": {
+   "select_all": 0.4906803206416662,
+   "check_all": 0.512281591784368,
+   "n_select_all": 927,
+   "select_injured": 0.47554010429023486,
+   "check_injured": 0.38503879007581254,
+   "n_select_injured": 246,
+   "select_new_env": 0.43306501274525055,
+   "check_new_env": 0.4775393494279424,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.284,
+    "2022": 0.433,
+    "2023": 0.506,
+    "2024": 0.536,
+    "2025": 0.512
+   }
+  },
+  "inj": {
+   "select_all": 0.49542535818651723,
+   "check_all": 0.5128595129418136,
+   "n_select_all": 927,
+   "select_injured": 0.47942419057280206,
+   "check_injured": 0.40412434733319713,
+   "n_select_injured": 246,
+   "select_new_env": 0.4557912329617788,
+   "check_new_env": 0.48757087600588156,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.303,
+    "2022": 0.451,
+    "2023": 0.514,
+    "2024": 0.522,
+    "2025": 0.513
+   }
+  },
+  "env": {
+   "select_all": 0.48900344248727856,
+   "check_all": 0.5057254301337106,
+   "n_select_all": 927,
+   "select_injured": 0.4766194341095866,
+   "check_injured": 0.4106689371219975,
+   "n_select_injured": 246,
+   "select_new_env": 0.4355601762520772,
+   "check_new_env": 0.4769703448953111,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.269,
+    "2022": 0.436,
+    "2023": 0.511,
+    "2024": 0.521,
+    "2025": 0.506
+   }
+  },
+  "role": {
+   "select_all": 0.4981202082807087,
+   "check_all": 0.5111526382581568,
+   "n_select_all": 927,
+   "select_injured": 0.49018119594503506,
+   "check_injured": 0.41800117780278,
+   "n_select_injured": 246,
+   "select_new_env": 0.44760264802056315,
+   "check_new_env": 0.45696584099839177,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.267,
+    "2022": 0.449,
+    "2023": 0.515,
+    "2024": 0.532,
+    "2025": 0.511
+   }
+  },
+  "contract": {
+   "select_all": 0.4891391541271227,
+   "check_all": 0.5093449848772946,
+   "n_select_all": 927,
+   "select_injured": 0.48224236557843747,
+   "check_injured": 0.42919526123149476,
+   "n_select_injured": 246,
+   "select_new_env": 0.43425992723270035,
+   "check_new_env": 0.4672806049913145,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.297,
+    "2022": 0.427,
+    "2023": 0.512,
+    "2024": 0.53,
+    "2025": 0.509
+   }
+  },
+  "inj_lite": {
+   "select_all": 0.49413258908524915,
+   "check_all": 0.5092985637119103,
+   "n_select_all": 927,
+   "select_injured": 0.4876196628332977,
+   "check_injured": 0.40253282806119595,
+   "n_select_injured": 246,
+   "select_new_env": 0.44056904082182835,
+   "check_new_env": 0.4794530697451358,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.281,
+    "2022": 0.447,
+    "2023": 0.507,
+    "2024": 0.531,
+    "2025": 0.509
+   }
+  },
+  "inj_prior": {
+   "select_all": 0.48688969154240724,
+   "check_all": 0.5179185767568086,
+   "n_select_all": 927,
+   "select_injured": 0.4662711450629514,
+   "check_injured": 0.3936429873037761,
+   "n_select_injured": 246,
+   "select_new_env": 0.4312871724561239,
+   "check_new_env": 0.47353910244860964,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.283,
+    "2022": 0.43,
+    "2023": 0.504,
+    "2024": 0.529,
+    "2025": 0.518
+   }
+  },
+  "env_lite": {
+   "select_all": 0.4908452724041026,
+   "check_all": 0.508515869525608,
+   "n_select_all": 927,
+   "select_injured": 0.46774854291566037,
+   "check_injured": 0.40129564841217047,
+   "n_select_injured": 246,
+   "select_new_env": 0.4356614351745547,
+   "check_new_env": 0.47912171698649786,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.262,
+    "2022": 0.44,
+    "2023": 0.504,
+    "2024": 0.531,
+    "2025": 0.509
+   }
+  },
+  "coach_qb": {
+   "select_all": 0.48539603732842274,
+   "check_all": 0.5062033156258045,
+   "n_select_all": 927,
+   "select_injured": 0.4599742847167547,
+   "check_injured": 0.41249417867773763,
+   "n_select_injured": 246,
+   "select_new_env": 0.4282187656843509,
+   "check_new_env": 0.47146237963375304,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.284,
+    "2022": 0.436,
+    "2023": 0.499,
+    "2024": 0.523,
+    "2025": 0.506
+   }
+  },
+  "inj+env": {
+   "select_all": 0.4879000908221195,
+   "check_all": 0.5106055642851385,
+   "n_select_all": 927,
+   "select_injured": 0.4795128864805006,
+   "check_injured": 0.41319069730324154,
+   "n_select_injured": 246,
+   "select_new_env": 0.4458225641719846,
+   "check_new_env": 0.47107888212800453,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.263,
+    "2022": 0.436,
+    "2023": 0.511,
+    "2024": 0.518,
+    "2025": 0.511
+   }
+  },
+  "inj_lite+env_lite": {
+   "select_all": 0.4917069201542962,
+   "check_all": 0.5087757140868769,
+   "n_select_all": 927,
+   "select_injured": 0.4812057151105489,
+   "check_injured": 0.40328228774615116,
+   "n_select_injured": 246,
+   "select_new_env": 0.43591784987589677,
+   "check_new_env": 0.4811056453551221,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.262,
+    "2022": 0.432,
+    "2023": 0.513,
+    "2024": 0.532,
+    "2025": 0.509
+   }
+  },
+  "all_four": {
+   "select_all": 0.4952094489197474,
+   "check_all": 0.5140273468417986,
+   "n_select_all": 927,
+   "select_injured": 0.4986430567512339,
+   "check_injured": 0.456290804221389,
+   "n_select_injured": 246,
+   "select_new_env": 0.4506455723206526,
+   "check_new_env": 0.457056536520113,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.296,
+    "2022": 0.438,
+    "2023": 0.514,
+    "2024": 0.535,
+    "2025": 0.514
+   }
+  }
+ },
+ "scenario_inputs": {
+  "v2+end_ir": {
+   "select_all": 0.49096059301541084,
+   "check_all": 0.5107373504687764,
+   "n_select_all": 927,
+   "select_injured": 0.47254213395634537,
+   "check_injured": 0.38899003229759643,
+   "n_select_injured": 246,
+   "select_new_env": 0.43547680065838845,
+   "check_new_env": 0.474787366174529,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.281,
+    "2022": 0.437,
+    "2023": 0.507,
+    "2024": 0.532,
+    "2025": 0.511
+   }
+  },
+  "role+end_ir": {
+   "select_all": 0.49376978334437105,
+   "check_all": 0.5128948974064007,
+   "n_select_all": 927,
+   "select_injured": 0.4832081890310258,
+   "check_injured": 0.42516942350845444,
+   "n_select_injured": 246,
+   "select_new_env": 0.4437580530352774,
+   "check_new_env": 0.4666311270786164,
+   "n_select_new_env": 489,
+   "by_season": {
+    "2021": 0.283,
+    "2022": 0.443,
+    "2023": 0.512,
+    "2024": 0.528,
+    "2025": 0.513
+   }
+  }
+ }
+}
