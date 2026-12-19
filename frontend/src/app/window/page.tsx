@@ -18,6 +18,8 @@ import type { WindowInfo, WindowPlayer, WindowPrediction, WindowSourceValue } fr
 const SEASON = 2026;
 const POSITIONS = ['All', 'QB', 'RB', 'WR', 'TE'];
 const WEEKS = 18;
+const MAX_GAMES = 17;
+const MAX_POINTS = 600;
 // Sweep up to 35 points a game.
 const sweepFor = (games: number) => Array.from({ length: 36 }, (_, i) => i * games);
 
@@ -88,6 +90,7 @@ export default function WindowPage() {
   const [players, setPlayers] = useState<WindowPlayer[]>([]);
   const [selected, setSelected] = useState<WindowPlayer | null>(null);
   const [games, setGames] = useState(3);
+  const [gamesText, setGamesText] = useState('3');
   const [startWeek, setStartWeek] = useState<number | null>(null);
   const [points, setPoints] = useState('');
   const [windowGames, setWindowGames] = useState('');
@@ -126,7 +129,7 @@ export default function WindowPage() {
   const pts = points === '' ? null : Number(points);
   const wg = windowGames === '' ? null : Number(windowGames);
   const inputsOk =
-    (pts == null ? finished : Number.isFinite(pts) && pts >= 0 && pts <= 250) &&
+    (pts == null ? finished : Number.isFinite(pts) && pts >= 0 && pts <= MAX_POINTS) &&
     (wg == null || (Number.isFinite(wg) && wg >= 0 && wg <= games));
 
   useEffect(() => {
@@ -186,10 +189,10 @@ export default function WindowPage() {
     <div className="space-y-6">
       <div className="text-center">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white mb-1 tracking-tight">
-          What 3 or 6 Games Do to Value
+          What the Next Games Do to Value
         </h1>
         <p className="text-sm text-gray-500 dark:text-gray-400/80">
-          Pick a player and a stretch of games. A finished stretch shows what those games did: the predicted value from
+          Pick a player and a stretch of 1 to {MAX_GAMES} games. A finished stretch shows what those games did: the predicted value from
           the points they scored, against the value at their usual pace. A stretch still to come takes your points as a
           what-if. Points are full PPR; values are dynasty superflex.
         </p>
@@ -266,10 +269,13 @@ export default function WindowPage() {
                   </div>
                 </div>
                 <div className="flex rounded-lg overflow-hidden border border-gray-200/60 dark:border-white/10">
-                  {(info?.games ?? [3, 6]).map((g) => (
+                  {(info?.preset_games ?? [3, 6]).map((g) => (
                     <button
                       key={g}
-                      onClick={() => setGames(g)}
+                      onClick={() => {
+                        setGames(g);
+                        setGamesText(String(g));
+                      }}
                       className={`px-3 py-2 text-sm ${
                         games === g ? 'bg-blue-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10'
                       }`}
@@ -278,6 +284,23 @@ export default function WindowPage() {
                     </button>
                   ))}
                 </div>
+                <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                  Games
+                  <input
+                    type="number"
+                    min={1}
+                    max={MAX_GAMES}
+                    step={1}
+                    value={gamesText}
+                    onChange={(e) => {
+                      setGamesText(e.target.value);
+                      const g = Number(e.target.value);
+                      if (Number.isInteger(g) && g >= 1 && g <= MAX_GAMES) setGames(g);
+                    }}
+                    onBlur={() => setGamesText(String(games))}
+                    className="w-16 px-3 py-2 rounded-lg border border-gray-200/60 dark:border-white/10 bg-white/80 dark:bg-white/5 text-gray-900 dark:text-white text-right focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  />
+                </label>
                 <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                   Weeks
                   <select
@@ -297,7 +320,7 @@ export default function WindowPage() {
                   <input
                     type="number"
                     min={0}
-                    max={250}
+                    max={MAX_POINTS}
                     step={1}
                     value={points}
                     placeholder={finished && result?.actual_points != null ? String(result.actual_points) : 'what-if'}

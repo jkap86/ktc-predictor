@@ -693,6 +693,38 @@ earns its place is a tool that asks when the points come (quarters, or a
 shape preset such as fast start, late surge, even, or a missed stretch) and
 shows how the timing moves the value; the season tool stays on v2.
 
+### Season timing as a user input (2026-12-18): not for the pre-season tool
+
+`timing_eval.py` redoes the timing choice under the selection protocol
+(encoding chosen on the pooled 2022–24 folds with actual timing, frozen,
+checked on 2025) and then feeds the test rows timing a season-tool user
+could give instead of the real weekly line: a "weeks 10–18 share" slider
+(nearest 10%), three presets (fast start / even / late surge, cut at 45% and
+55% of points in weeks 10–18), or nothing (the position's average shape).
+Models train on actual timing; v2's learner and parameters throughout.
+Backchannel is the MFL superflex labels (`_mfl_full`, 5+ trades, 2020 on).
+
+| Skill (select 2022–24 / check 2025) | Backchannel | KTC |
+| --- | --- | --- |
+| v2 | 0.498 / 0.510 | **0.370** / 0.389 |
+| quarters, actual timing | **0.514** / 0.540 | 0.366 / 0.407 |
+| halves, actual timing | 0.508 / 0.552 | 0.353 / 0.420 |
+| halves, slider | 0.505 / 0.545 | 0.348 / 0.423 |
+| halves, presets | 0.497 / 0.535 | 0.331 / 0.417 |
+| quarters, presets | 0.502 / 0.503 | 0.354 / 0.397 |
+| quarters, no answer | 0.491 / 0.480 | 0.362 / 0.377 |
+
+Chosen on 2022–24: quarters on Backchannel (+1.6 there, +3.0 on 2025) and
+plain v2 on KTC, where no timing encoding beats v2 on 2022–24 even though all
+of them beat it on 2025 alone. The answer a user could give keeps a little on
+Backchannel (slider +0.7 on 2022–24, presets about 0) and nothing on KTC,
+and a timing model whose user skips the question is worse than v2 (−0.7 /
+−3.0 on Backchannel). Before a season nobody knows when the points will come,
+so the slider would be a guess layered on the points guess. The season tool
+stays on v2. Timing earns its keep once it is observed: the short-window
+tool's recent-form inputs already use it in-season. Artifact:
+`artifacts/timing_eval.json`.
+
 ## Short windows: 3 and 6 games (2026-11-25)
 
 `short_window.py` asks the season tool's question over the next 3 or 6
@@ -820,7 +852,7 @@ with the 80% band holding 89-90%. Report: `artifacts/short_window_slide_eval.jso
 
 ## Short-window tool (2026)
 
-`window_tool.py`: pick a player, 3 or 6 games and the week the window
+`window_tool.py`: pick a player, 1 to 17 games (3 and 6 are presets) and the week the window
 starts. A finished window defaults to what the player scored and shows the
 predicted value, the value at their own pace (points per game so far, shrunk
 toward last season's with 3 games' weight) and the actual value after the
@@ -868,8 +900,35 @@ python -m predictor_v5.window_tool --player "Ja'Marr Chase" --games 3           
 python -m predictor_v5.window_tool --player "Ja'Marr Chase" --games 6 --start-week 12 --sweep 60,90,120
 ```
 
-It is also on the app's **3 / 6 Games** page (`/window`, API under
+It is also on the app's **Next Games** page (`/window`, API under
 `/api/v5/window`). Cached models are `artifacts/window_<source>_<games>.joblib`.
+
+### Any window length (2026-12-19): one model per length, 1 to 17 games
+
+The tool now takes any window from 1 to 17 games (3 and 6 stay as presets).
+`any_window.py` tested whether one model per source, trained on every window
+length with the length `k` as an input, could replace per-length models.
+Skill vs no change, per-length / single model (Backchannel relative start,
+5+ trades; 2026 windows need 50+ trades at the start, as in the tool):
+
+| Games | KTC 2022–24 | KTC 2025 | KTC 2026 | BC 2022–24 | BC 2025 | BC 2026 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | **0.097** / −0.061 | **0.104** / −0.106 | **0.153** / 0.045 | **0.216** / 0.144 | **0.286** / 0.150 | **0.380** / 0.177 |
+| 3 | **0.227** / 0.202 | **0.201** / 0.167 | **0.278** / 0.261 | **0.324** / 0.310 | **0.422** / 0.404 | **0.512** / 0.487 |
+| 6 | 0.281 / 0.277 | 0.314 / 0.307 | 0.351 / 0.348 | 0.401 / 0.397 | 0.469 / 0.473 | 0.608 / 0.603 |
+| 9 | 0.302 / 0.316 | 0.368 / 0.362 | 0.384 / 0.389 | 0.450 / 0.451 | 0.477 / 0.492 | 0.645 / 0.645 |
+| 12 | 0.326 / 0.352 | 0.378 / 0.383 | — | 0.469 / 0.463 | 0.467 / 0.484 | — |
+| 17 | 0.406 / 0.374 | 0.407 / 0.436 | — | 0.484 / 0.502 | 0.507 / 0.506 | — |
+
+The single model loses badly at 1–3 games (its trees are dominated by the
+longer windows' larger moves) and wins only 1–3 points at 9+ games, not
+consistently. So the tool trains one model per length on first use (about
+10–15 seconds per source; cached as `artifacts/window_<source>_<games>.joblib`),
+which keeps the 3- and 6-game models exactly as before. Skill rises with
+the window length: longer windows give the points more time to move value.
+2026 has windows only up to 11 games so far. The pooled model's per-length
+80% band holds 80–85% on past seasons and 78% (KTC) / 89% (Backchannel) on
+2026. Artifact: `artifacts/any_window_eval.json`.
 
 ## Independent 2026 MFL-versus-KTC replacement protocol
 

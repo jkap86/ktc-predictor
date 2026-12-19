@@ -1,4 +1,4 @@
-"""v5 short-window tool: what 3 or 6 games do to a player's dynasty value."""
+"""v5 short-window tool: what the next N games (1-17) do to a player's dynasty value."""
 
 import asyncio
 from functools import lru_cache
@@ -9,7 +9,7 @@ from predictor_v5.window_tool import WindowTool
 
 router = APIRouter(prefix="/api/v5/window", tags=["window"])
 
-MAX_POINTS = 250.0
+MAX_POINTS = 600.0
 MAX_SWEEP = 100
 
 
@@ -45,10 +45,10 @@ def search_players(
 @router.get("/predict")
 async def predict(
     player_id: str = Query(..., max_length=32),
-    games: int = Query(3, description="window length: 3 or 6 games"),
+    games: int = Query(3, ge=1, le=17, description="window length: 1 to 17 games"),
     start_week: int | None = Query(None, ge=1, le=18, description="first week of the window; the latest finished one if omitted"),
     points: str | None = Query(None, description="window points, or a comma-separated list; the actual points if omitted"),
-    window_games: float | None = Query(None, ge=0, le=6, description="games played in the window"),
+    window_games: float | None = Query(None, ge=0, le=17, description="games played in the window"),
     season: int = Query(2026),
 ):
     values = None

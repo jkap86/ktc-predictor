@@ -226,6 +226,7 @@ export interface WindowPrediction {
 export interface WindowInfo {
   season: number;
   games: number[];
+  preset_games?: number[];
   last_played_week: number;
   sources: Record<string, string>;
   backchannel_min_trades: number;
