@@ -1,6 +1,6 @@
-"""Short-window tool: what 3 or 6 games do to a player's dynasty value.
+"""Short-window tool: what the next N games do to a player's dynasty value.
 
-Pick a player, a window of 3 or 6 games and the week it starts. The tool
+Pick a player, a window of 1 to 17 games and the week it starts. The tool
 takes the player's value on the Tuesday before that week, their form so far
 this season and the points they score in the window, and predicts their
 value on the Tuesday after it. For a finished window the points default to
@@ -10,7 +10,8 @@ so the difference is what those games did. For a window still to come, give
 the points as a what-if (``points``, or several for a sweep).
 
 Models are ``short_window.py``'s full feature set, one per source and window
-length, trained on every season (KTC 2021-25; Backchannel 2020-25, windows
+length (trained on first use and cached; ``any_window.py`` found one model per
+length beats a single model taking the length as an input at 1-6 games), trained on every season (KTC 2021-25; Backchannel 2020-25, windows
 with 5+ trades at both ends), each with an 80% band from held-out residuals
 (trained without the last season, scored on it), as v2 does.
 
@@ -23,6 +24,7 @@ with 5+ trades at both ends), each with an 80% band from held-out residuals
 
 Late season (window starting week 14 or later) gets a note: on KTC the
 points there move value much less (skill 0.08 against 0.23 for 3 games).
+Long windows can run past week 17, where KTC has no end value to compare.
 
 Live inputs come from ``sql/window_inputs.sql`` into
 ``data/window_inputs_<season>.csv``.
@@ -62,7 +64,10 @@ PACKAGE = Path(__file__).resolve().parent
 DATA = PACKAGE / "data"
 ARTIFACTS = PACKAGE / "artifacts"
 
-GAMES = (3, 6)
+# Any window length from one game to a full season; 3 and 6 are the presets.
+MAX_GAMES = 17
+GAMES = tuple(range(1, MAX_GAMES + 1))
+PRESET_GAMES = (3, 6)
 WEEKS = 18
 LATE_WEEK = 14
 PACE_PRIOR_GAMES = 3
@@ -79,10 +84,12 @@ SOURCES = {
                     "min_start_trades": 50, "relative_start": True, "value_column": "bc_value", "date_column": "tuesday"},
 }
 # Late-season skill from the 2022-25 folds (README), quoted in the note.
-LATE_NOTE = {
-    3: "Late-season windows move KTC value much less: points explain about 8% of the error then, against 23% earlier.",
-    6: "Late-season windows move value less than earlier ones.",
-}
+LATE_NOTE_SHORT = "Late-season windows move KTC value much less: points explain about 8% of the error then, against 23% earlier."
+LATE_NOTE_LONG = "Late-season windows move value less than earlier ones."
+
+
+def late_note(games: int) -> str:
+    return LATE_NOTE_SHORT if games <= 3 else LATE_NOTE_LONG
 
 
 def _num(x) -> float | None:
@@ -232,7 +239,7 @@ class WindowTool:
         return {}
 
     def info(self) -> dict:
-        return {"season": self.season, "games": list(GAMES), "last_played_week": self.last_played_week,
+        return {"season": self.season, "games": list(GAMES), "preset_games": list(PRESET_GAMES), "last_played_week": self.last_played_week,
                 "sources": {k: v["label"] for k, v in SOURCES.items()},
                 "backchannel_min_trades": SOURCES["backchannel"]["min_start_trades"]}
 
@@ -263,7 +270,7 @@ class WindowTool:
     def predict(self, player_id: str, games: int = 3, start_week: int | None = None,
                 points: list[float] | None = None, window_games: float | None = None) -> dict:
         if games not in GAMES:
-            raise ValueError(f"games must be one of {GAMES}")
+            raise ValueError(f"games must be a whole number from 1 to {MAX_GAMES}")
         rows = self.inputs[self.inputs["player_id"] == str(player_id)].sort_values("week")
         if rows.empty:
             raise KeyError(f"No {self.season} inputs for player {player_id}")
@@ -301,7 +308,7 @@ class WindowTool:
             "season": self.season, "games": games, "start_week": start_week, "last_game_week": last_game,
             "finished": finished, "window_games": window_games, "actual_points": None if actual_points is None else round(actual_points, 1),
             "late_season": start_week >= LATE_WEEK,
-            "note": LATE_NOTE[games] if start_week >= LATE_WEEK else None,
+            "note": late_note(games) if start_week >= LATE_WEEK else None,
         }
         for name, cfg in SOURCES.items():
             src = {"label": cfg["label"]}
@@ -363,7 +370,7 @@ class WindowTool:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="python -m predictor_v5.window_tool")
     ap.add_argument("--player", required=True)
-    ap.add_argument("--games", type=int, choices=GAMES, default=3)
+    ap.add_argument("--games", type=int, choices=GAMES, default=3, metavar="1-17")
     ap.add_argument("--start-week", type=int)
     ap.add_argument("--sweep", help="comma-separated window points (a what-if)")
     ap.add_argument("--window-games", type=float)

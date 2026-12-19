@@ -34,7 +34,7 @@ def _inputs(tmp_path, bc_trades=80, played_through=11):
     tool = WindowTool(season=2026, inputs_path=path)
     tool.__dict__["prior_points"] = {"1": 300.0}
     for s in ("ktc", "backchannel"):
-        for g in (3, 6):
+        for g in range(1, 18):
             tool._models[(s, g)] = _model(s, g)
     return tool
 
@@ -80,8 +80,23 @@ def test_late_season_window_carries_the_note(tmp_path):
 
 
 def test_rejects_other_window_lengths(tmp_path):
-    with pytest.raises(ValueError, match="games must be one of"):
-        _inputs(tmp_path).predict("1", games=4)
+    for games in (0, 18):
+        with pytest.raises(ValueError, match="games must be a whole number from 1 to 17"):
+            _inputs(tmp_path).predict("1", games=games)
+
+
+def test_custom_window_length(tmp_path):
+    tool = _inputs(tmp_path)
+    r = tool.predict("1", games=4)  # latest finished 4 games: weeks 8-11
+    assert (r["games"], r["start_week"], r["last_game_week"]) == (4, 8, 11)
+    assert r["finished"] and r["actual_points"] == 80.0
+    one = tool.predict("1", games=1, start_week=12, points=[25])
+    assert one["last_game_week"] == 12 and not one["finished"]
+    full = tool.predict("1", games=17, start_week=1, points=[340])
+    assert full["last_game_week"] == 17 and full["window_games"] == 17
+    with pytest.raises(ValueError, match="start_week must be 1-2"):
+        tool.predict("1", games=17, start_week=3, points=[300])
+    assert tool.info()["games"] == list(range(1, 18)) and tool.info()["preset_games"] == [3, 6]
 
 
 def test_finished_window_with_negative_points_still_predicts(tmp_path):
@@ -98,7 +113,7 @@ def test_finished_window_with_negative_points_still_predicts(tmp_path):
     tool = WindowTool(season=2026, inputs_path=path)
     tool.__dict__["prior_points"] = {"1": 0.0}
     for s in ("ktc", "backchannel"):
-        for g in (3, 6):
+        for g in range(1, 18):
             tool._models[(s, g)] = _model(s, g)
     r = tool.predict("1", games=3)
     assert r["actual_points"] == -3.0

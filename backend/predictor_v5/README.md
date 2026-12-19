@@ -852,7 +852,7 @@ with the 80% band holding 89-90%. Report: `artifacts/short_window_slide_eval.jso
 
 ## Short-window tool (2026)
 
-`window_tool.py`: pick a player, 3 or 6 games and the week the window
+`window_tool.py`: pick a player, 1 to 17 games (3 and 6 are presets) and the week the window
 starts. A finished window defaults to what the player scored and shows the
 predicted value, the value at their own pace (points per game so far, shrunk
 toward last season's with 3 games' weight) and the actual value after the
@@ -900,8 +900,35 @@ python -m predictor_v5.window_tool --player "Ja'Marr Chase" --games 3           
 python -m predictor_v5.window_tool --player "Ja'Marr Chase" --games 6 --start-week 12 --sweep 60,90,120
 ```
 
-It is also on the app's **3 / 6 Games** page (`/window`, API under
+It is also on the app's **Next Games** page (`/window`, API under
 `/api/v5/window`). Cached models are `artifacts/window_<source>_<games>.joblib`.
+
+### Any window length (2026-12-19): one model per length, 1 to 17 games
+
+The tool now takes any window from 1 to 17 games (3 and 6 stay as presets).
+`any_window.py` tested whether one model per source, trained on every window
+length with the length `k` as an input, could replace per-length models.
+Skill vs no change, per-length / single model (Backchannel relative start,
+5+ trades; 2026 windows need 50+ trades at the start, as in the tool):
+
+| Games | KTC 2022–24 | KTC 2025 | KTC 2026 | BC 2022–24 | BC 2025 | BC 2026 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | **0.097** / −0.061 | **0.104** / −0.106 | **0.153** / 0.045 | **0.216** / 0.144 | **0.286** / 0.150 | **0.380** / 0.177 |
+| 3 | **0.227** / 0.202 | **0.201** / 0.167 | **0.278** / 0.261 | **0.324** / 0.310 | **0.422** / 0.404 | **0.512** / 0.487 |
+| 6 | 0.281 / 0.277 | 0.314 / 0.307 | 0.351 / 0.348 | 0.401 / 0.397 | 0.469 / 0.473 | 0.608 / 0.603 |
+| 9 | 0.302 / 0.316 | 0.368 / 0.362 | 0.384 / 0.389 | 0.450 / 0.451 | 0.477 / 0.492 | 0.645 / 0.645 |
+| 12 | 0.326 / 0.352 | 0.378 / 0.383 | — | 0.469 / 0.463 | 0.467 / 0.484 | — |
+| 17 | 0.406 / 0.374 | 0.407 / 0.436 | — | 0.484 / 0.502 | 0.507 / 0.506 | — |
+
+The single model loses badly at 1–3 games (its trees are dominated by the
+longer windows' larger moves) and wins only 1–3 points at 9+ games, not
+consistently. So the tool trains one model per length on first use (about
+10–15 seconds per source; cached as `artifacts/window_<source>_<games>.joblib`),
+which keeps the 3- and 6-game models exactly as before. Skill rises with
+the window length: longer windows give the points more time to move value.
+2026 has windows only up to 11 games so far. The pooled model's per-length
+80% band holds 80–85% on past seasons and 78% (KTC) / 89% (Backchannel) on
+2026. Artifact: `artifacts/any_window_eval.json`.
 
 ## Independent 2026 MFL-versus-KTC replacement protocol
 
