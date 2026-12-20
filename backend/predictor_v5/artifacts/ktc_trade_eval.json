@@ -1,0 +1,562 @@
+{
+  "protocol": "KTC v2 learner and params; train seasons < Y, test Y on real KTC; select on pooled 2022-24, check 2025",
+  "trade_board": "weekly_values_v1_sf, weeks 1/17, 5+ trades, rel to top-5 mean",
+  "mapping_check": {
+    "2021": {
+      "fit_seasons": "2020-2020",
+      "test_start_mae": 695.2,
+      "test_start_median_ae": 579.6
+    },
+    "2022": {
+      "fit_seasons": "2020-2021",
+      "test_start_mae": 619.1,
+      "test_start_median_ae": 519.6
+    },
+    "2023": {
+      "fit_seasons": "2020-2022",
+      "test_start_mae": 459.5,
+      "test_start_median_ae": 397.8
+    },
+    "2024": {
+      "fit_seasons": "2020-2023",
+      "test_start_mae": 378.5,
+      "test_start_median_ae": 325.4
+    },
+    "2025": {
+      "fit_seasons": "2020-2024",
+      "test_start_mae": 463.4,
+      "test_start_median_ae": 408.7
+    }
+  },
+  "synthetic_counts": {
+    "A1 + synthetic 2019": {
+      "train_rows_for_2025_fold": 1530,
+      "synthetic": 266
+    },
+    "A2 + synthetic 2019 (half weight)": {
+      "train_rows_for_2025_fold": 1530,
+      "synthetic": 266
+    },
+    "A3 + synthetic fill-in 2020+": {
+      "train_rows_for_2025_fold": 1852,
+      "synthetic": 588
+    },
+    "A4 + synthetic 2019 and fill-in": {
+      "train_rows_for_2025_fold": 2118,
+      "synthetic": 854
+    },
+    "A5 + synthetic 2019 and fill-in (half weight)": {
+      "train_rows_for_2025_fold": 2118,
+      "synthetic": 854
+    }
+  },
+  "results": {
+    "v2": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 403.1,
+        "no_change_mae": 639.8,
+        "skill": 0.3699
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 328.6,
+        "no_change_mae": 538.1,
+        "skill": 0.3892
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 687.5,
+          "no_change_mae": 765.5,
+          "skill": 0.1019
+        },
+        "2022": {
+          "n": 241,
+          "mae": 452.5,
+          "no_change_mae": 668.5,
+          "skill": 0.3231
+        },
+        "2023": {
+          "n": 313,
+          "mae": 407.3,
+          "no_change_mae": 672.0,
+          "skill": 0.3939
+        },
+        "2024": {
+          "n": 384,
+          "mae": 368.8,
+          "no_change_mae": 595.7,
+          "skill": 0.3809
+        },
+        "2025": {
+          "n": 463,
+          "mae": 328.6,
+          "no_change_mae": 538.1,
+          "skill": 0.3892
+        }
+      }
+    },
+    "B1 trade rel start": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 412.1,
+        "no_change_mae": 639.8,
+        "skill": 0.356
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 317.2,
+        "no_change_mae": 538.1,
+        "skill": 0.4105
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 667.0,
+          "no_change_mae": 765.5,
+          "skill": 0.1287
+        },
+        "2022": {
+          "n": 241,
+          "mae": 489.7,
+          "no_change_mae": 668.5,
+          "skill": 0.2674
+        },
+        "2023": {
+          "n": 313,
+          "mae": 411.5,
+          "no_change_mae": 672.0,
+          "skill": 0.3876
+        },
+        "2024": {
+          "n": 384,
+          "mae": 363.8,
+          "no_change_mae": 595.7,
+          "skill": 0.3893
+        },
+        "2025": {
+          "n": 463,
+          "mae": 317.2,
+          "no_change_mae": 538.1,
+          "skill": 0.4105
+        }
+      }
+    },
+    "B2 gap to KTC": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 416.6,
+        "no_change_mae": 639.8,
+        "skill": 0.3489
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 319.0,
+        "no_change_mae": 538.1,
+        "skill": 0.4072
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 696.3,
+          "no_change_mae": 765.5,
+          "skill": 0.0905
+        },
+        "2022": {
+          "n": 241,
+          "mae": 494.3,
+          "no_change_mae": 668.5,
+          "skill": 0.2606
+        },
+        "2023": {
+          "n": 313,
+          "mae": 417.1,
+          "no_change_mae": 672.0,
+          "skill": 0.3793
+        },
+        "2024": {
+          "n": 384,
+          "mae": 367.4,
+          "no_change_mae": 595.7,
+          "skill": 0.3832
+        },
+        "2025": {
+          "n": 463,
+          "mae": 319.0,
+          "no_change_mae": 538.1,
+          "skill": 0.4072
+        }
+      }
+    },
+    "B3 gap + offseason move": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 416.1,
+        "no_change_mae": 639.8,
+        "skill": 0.3497
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 315.4,
+        "no_change_mae": 538.1,
+        "skill": 0.4139
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 707.3,
+          "no_change_mae": 765.5,
+          "skill": 0.0761
+        },
+        "2022": {
+          "n": 241,
+          "mae": 466.1,
+          "no_change_mae": 668.5,
+          "skill": 0.3028
+        },
+        "2023": {
+          "n": 313,
+          "mae": 422.3,
+          "no_change_mae": 672.0,
+          "skill": 0.3716
+        },
+        "2024": {
+          "n": 384,
+          "mae": 379.7,
+          "no_change_mae": 595.7,
+          "skill": 0.3627
+        },
+        "2025": {
+          "n": 463,
+          "mae": 315.4,
+          "no_change_mae": 538.1,
+          "skill": 0.4139
+        }
+      }
+    },
+    "B4 gap + trades": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 453.1,
+        "no_change_mae": 639.8,
+        "skill": 0.2918
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 318.7,
+        "no_change_mae": 538.1,
+        "skill": 0.4077
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 634.5,
+          "no_change_mae": 765.5,
+          "skill": 0.1711
+        },
+        "2022": {
+          "n": 241,
+          "mae": 610.9,
+          "no_change_mae": 668.5,
+          "skill": 0.0861
+        },
+        "2023": {
+          "n": 313,
+          "mae": 410.5,
+          "no_change_mae": 672.0,
+          "skill": 0.3891
+        },
+        "2024": {
+          "n": 384,
+          "mae": 388.9,
+          "no_change_mae": 595.7,
+          "skill": 0.3472
+        },
+        "2025": {
+          "n": 463,
+          "mae": 318.7,
+          "no_change_mae": 538.1,
+          "skill": 0.4077
+        }
+      }
+    },
+    "B5 rel + gap + move + trades": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 444.5,
+        "no_change_mae": 639.8,
+        "skill": 0.3053
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 318.4,
+        "no_change_mae": 538.1,
+        "skill": 0.4083
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 681.2,
+          "no_change_mae": 765.5,
+          "skill": 0.1102
+        },
+        "2022": {
+          "n": 241,
+          "mae": 551.1,
+          "no_change_mae": 668.5,
+          "skill": 0.1756
+        },
+        "2023": {
+          "n": 313,
+          "mae": 427.8,
+          "no_change_mae": 672.0,
+          "skill": 0.3634
+        },
+        "2024": {
+          "n": 384,
+          "mae": 391.2,
+          "no_change_mae": 595.7,
+          "skill": 0.3433
+        },
+        "2025": {
+          "n": 463,
+          "mae": 318.4,
+          "no_change_mae": 538.1,
+          "skill": 0.4083
+        }
+      }
+    },
+    "A1 + synthetic 2019": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 414.9,
+        "no_change_mae": 639.8,
+        "skill": 0.3516
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 336.9,
+        "no_change_mae": 538.1,
+        "skill": 0.3739
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 604.0,
+          "no_change_mae": 765.5,
+          "skill": 0.211
+        },
+        "2022": {
+          "n": 241,
+          "mae": 468.3,
+          "no_change_mae": 668.5,
+          "skill": 0.2994
+        },
+        "2023": {
+          "n": 313,
+          "mae": 412.3,
+          "no_change_mae": 672.0,
+          "skill": 0.3865
+        },
+        "2024": {
+          "n": 384,
+          "mae": 383.5,
+          "no_change_mae": 595.7,
+          "skill": 0.3562
+        },
+        "2025": {
+          "n": 463,
+          "mae": 336.9,
+          "no_change_mae": 538.1,
+          "skill": 0.3739
+        }
+      }
+    },
+    "A2 + synthetic 2019 (half weight)": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 416.8,
+        "no_change_mae": 639.8,
+        "skill": 0.3486
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 326.7,
+        "no_change_mae": 538.1,
+        "skill": 0.3928
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 595.3,
+          "no_change_mae": 765.5,
+          "skill": 0.2224
+        },
+        "2022": {
+          "n": 241,
+          "mae": 469.4,
+          "no_change_mae": 668.5,
+          "skill": 0.2978
+        },
+        "2023": {
+          "n": 313,
+          "mae": 418.3,
+          "no_change_mae": 672.0,
+          "skill": 0.3775
+        },
+        "2024": {
+          "n": 384,
+          "mae": 382.5,
+          "no_change_mae": 595.7,
+          "skill": 0.3579
+        },
+        "2025": {
+          "n": 463,
+          "mae": 326.7,
+          "no_change_mae": 538.1,
+          "skill": 0.3928
+        }
+      }
+    },
+    "A3 + synthetic fill-in 2020+": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 415.6,
+        "no_change_mae": 639.8,
+        "skill": 0.3505
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 320.9,
+        "no_change_mae": 538.1,
+        "skill": 0.4037
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 698.9,
+          "no_change_mae": 765.5,
+          "skill": 0.0871
+        },
+        "2022": {
+          "n": 241,
+          "mae": 464.7,
+          "no_change_mae": 668.5,
+          "skill": 0.3048
+        },
+        "2023": {
+          "n": 313,
+          "mae": 427.5,
+          "no_change_mae": 672.0,
+          "skill": 0.3639
+        },
+        "2024": {
+          "n": 384,
+          "mae": 375.0,
+          "no_change_mae": 595.7,
+          "skill": 0.3705
+        },
+        "2025": {
+          "n": 463,
+          "mae": 320.9,
+          "no_change_mae": 538.1,
+          "skill": 0.4037
+        }
+      }
+    },
+    "A4 + synthetic 2019 and fill-in": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 424.5,
+        "no_change_mae": 639.8,
+        "skill": 0.3366
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 328.6,
+        "no_change_mae": 538.1,
+        "skill": 0.3893
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 602.2,
+          "no_change_mae": 765.5,
+          "skill": 0.2134
+        },
+        "2022": {
+          "n": 241,
+          "mae": 482.3,
+          "no_change_mae": 668.5,
+          "skill": 0.2785
+        },
+        "2023": {
+          "n": 313,
+          "mae": 437.7,
+          "no_change_mae": 672.0,
+          "skill": 0.3487
+        },
+        "2024": {
+          "n": 384,
+          "mae": 377.5,
+          "no_change_mae": 595.7,
+          "skill": 0.3663
+        },
+        "2025": {
+          "n": 463,
+          "mae": 328.6,
+          "no_change_mae": 538.1,
+          "skill": 0.3893
+        }
+      }
+    },
+    "A5 + synthetic 2019 and fill-in (half weight)": {
+      "select_2022_24": {
+        "n": 938,
+        "mae": 417.2,
+        "no_change_mae": 639.8,
+        "skill": 0.348
+      },
+      "check_2025": {
+        "n": 463,
+        "mae": 324.3,
+        "no_change_mae": 538.1,
+        "skill": 0.3973
+      },
+      "by_season": {
+        "2021": {
+          "n": 181,
+          "mae": 605.1,
+          "no_change_mae": 765.5,
+          "skill": 0.2096
+        },
+        "2022": {
+          "n": 241,
+          "mae": 477.2,
+          "no_change_mae": 668.5,
+          "skill": 0.2861
+        },
+        "2023": {
+          "n": 313,
+          "mae": 427.0,
+          "no_change_mae": 672.0,
+          "skill": 0.3645
+        },
+        "2024": {
+          "n": 384,
+          "mae": 371.5,
+          "no_change_mae": 595.7,
+          "skill": 0.3764
+        },
+        "2025": {
+          "n": 463,
+          "mae": 324.3,
+          "no_change_mae": 538.1,
+          "skill": 0.3973
+        }
+      }
+    }
+  },
+  "selected": "v2"
+}

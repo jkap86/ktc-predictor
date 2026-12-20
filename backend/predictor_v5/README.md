@@ -1297,3 +1297,36 @@ median 10.6% from week 1 to week 12 for players with 5+ trades (902
 players, `data/bc_weekly_2026.csv`), so v2's direction is wrong and the
 relative model's is right.
 
+
+## Trade values for KTC: synthetic history and an extra input (2026-12-20): not adopted
+
+`ktc_trade_eval.py` (`artifacts/ktc_trade_eval.json`) asks whether the
+superflex trade board (`weekly_values_v1_sf.csv.gz`, week 1 and week 17,
+5+ trades, value relative to the week's top-5 mean) helps the KTC model.
+v2's learner, parameters and monotone curve; folds train < Y, test Y on real
+KTC; chosen on pooled 2022–24, checked on 2025.
+
+- **A, synthetic KTC.** An isotonic map from relative trade value to log KTC,
+  refitted each fold on earlier seasons only, turns trade values into
+  KTC-scale labels: 2019 (266 rows) and/or 2020+ players KTC never labelled
+  (588 rows). The map misses real week-1 KTC by 380–700 on average, about as
+  much as the model's own error, so the labels are noisy.
+- **B, trade value as input.** Relative trade value at week 1, its gap to
+  KTC, the off-season move on the trade board, and trade count.
+
+| Skill (select 2022–24 / check 2025) | |
+| --- | --- |
+| **v2** | **0.370** / 0.389 |
+| B1 trade relative start | 0.356 / 0.410 |
+| B2 gap to KTC | 0.349 / 0.407 |
+| B3 gap + off-season move | 0.350 / 0.414 |
+| B5 all four | 0.305 / 0.408 |
+| A1 + synthetic 2019 | 0.352 / 0.374 |
+| A2 + synthetic 2019, half weight | 0.349 / 0.393 |
+| A3 + synthetic fill-in 2020+ | 0.350 / 0.404 |
+| A5 2019 + fill-in, half weight | 0.348 / 0.397 |
+
+Nothing beats v2 on 2022–24, so v2 stays. Every B variant gains about 2
+points on 2025 alone, and loses most in the 2022 fold (trained on 2020–21
+only), so the input may pay once training seasons pile up; re-run after the
+sealed 2026 season. Synthetic 2019 helps the 2021 fold (+11) and hurts later.
