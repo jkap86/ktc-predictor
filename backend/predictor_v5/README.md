@@ -1238,3 +1238,30 @@ median 10.6% from week 1 to week 12 for players with 5+ trades (902
 players, `data/bc_weekly_2026.csv`), so v2's direction is wrong and the
 relative model's is right.
 
+
+## Recent-season MFL load (2026-12-17 to 12-21): deeper labels, not more predictable moves
+
+The superflex MFL load was widened to every search hit for 2022–2025 (about
+6,000 a season, `mfl:load` at 0.5 rps through www44, player map pinned).
+MFL league-seasons / trades went from 47 / 53 / 50 / 47 (≈1k trades each) to
+2,162 / 2,241 / 2,142 / 2,113 (44.6k / 45.6k / 37.9k / 35.9k). About 500 2022
+leagues that failed transiently were not retried. v1 history for 2022–2025 is
+at revision 4. `data/backchannel_labels_2019_2025_mfl_recent.csv` is the v1
+export (raw SHA-256 `9137c14fbf77f864a262ccd6b0abc148122db55d9342b4e854f6af371ca5161f`, built against `training-data-2019.zip`);
+2019–2021 rows are unchanged.
+
+Median trades behind a start value went 6 / 6 / 9.5 / 8 → 33 / 26 / 25 / 15,
+and rows with 5+ trades 280 / 304 / 343 / 363 → 375 / 394 / 397 / 393.
+
+v2 skill vs no change (train on seasons < Y, ≥5 trades), before → after
+(after on the players present before in brackets): 2022 0.387 → 0.347
+(0.357), 2023 0.497 → 0.389 (0.398), 2024 0.500 → 0.384 (0.392), 2025 0.490
+→ 0.474 (0.477).
+
+Most of the drop is the board's slide. The old labels' median player fell
+11–14% a season, which the model learns for free; with MFL mixed in the slide
+is −6.4 / −2.0 / −3.6 / −6.5%. Drift-removed log skill on the same players:
+2022 0.237 → 0.289, 2023 0.329 → 0.326, 2024 0.361 → 0.266, 2025 0.360 → 0.393.
+Agreement of de-drifted moves with KTC's on the same players is unchanged
+(0.71→0.73, 0.73→0.76, 0.74→0.72, 0.69→0.66). The season tool still trains on
+its existing labels. Scripts: `scripts/mfl_recent/`.
