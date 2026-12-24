@@ -162,9 +162,10 @@ class SeasonTool:
             )
         df = pd.read_csv(path, dtype={"player_id": str})
         df = df[df["position"].isin(POSITIONS)].copy()
-        # KTC first: Backchannel's untraded players carry prior values that
-        # don't rank them meaningfully.
-        df = df.sort_values(["ktc_value", "bc_value"], ascending=False, na_position="last")
+        # Traded players first: Backchannel's untraded players carry prior
+        # values that don't rank them meaningfully.
+        df["traded"] = df["bc_trades"].fillna(0) >= MIN_TRADES
+        df = df.sort_values(["traded", "bc_value"], ascending=False, na_position="last").drop(columns="traded")
         df["age"] = [age_on(b, self.cutoff) for b in df["birth_date"]]
         return df.reset_index(drop=True)
 

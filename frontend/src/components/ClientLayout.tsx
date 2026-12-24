@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { ModelProvider } from '../context/ModelContext';
-import ModelSelector from './ModelSelector';
 
 function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
   const pathname = usePathname();
@@ -60,19 +58,17 @@ function ThemeToggle() {
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ModelProvider>
+    <>
       <nav className="nav-metallic text-gray-200 w-full overflow-hidden border-b border-white/5">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <Link
-              href="/"
+              href="/season"
               className="text-lg sm:text-xl font-bold tracking-tight text-white hover:text-blue-300 transition-colors shrink-0"
             >
-              KTC Predictor
+              Value Predictor
             </Link>
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <ModelSelector />
-              <NavLink href="/">Search</NavLink>
               <NavLink href="/season">2026 Season</NavLink>
               <NavLink href="/window">Next Games</NavLink>
               <ThemeToggle />
@@ -81,6 +77,6 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         </div>
       </nav>
       <main className="max-w-7xl mx-auto px-4 py-8">{children}</main>
-    </ModelProvider>
+    </>
   );
 }

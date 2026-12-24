@@ -36,11 +36,11 @@ function signed(v: number): string {
   return `${v >= 0 ? '+' : ''}${fmt(v)}`;
 }
 
-function SourceCard({ src, finished, primary }: { src: WindowSourceValue; finished: boolean; primary?: boolean }) {
+function SourceCard({ src, finished }: { src: WindowSourceValue; finished: boolean }) {
   const pred = src.predictions?.[0];
   const start = src.start_value;
   return (
-    <div className={`glass-card p-4 ${primary ? 'ring-1 ring-blue-500/40' : ''}`}>
+    <div className="glass-card p-4">
       <div className="flex items-baseline justify-between mb-2">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{src.label}</h3>
         {src.start_date && (
@@ -170,16 +170,14 @@ export default function WindowPage() {
     // Drop a curve left over from another window while the new one loads.
     if (!curve || curve.games !== games || curve.start_week !== week) return [];
     const rel = (v: number, s: number) => (100 * (v - s)) / s;
-    const k = curve.ktc;
     const b = curve.backchannel;
     return sweep.map((p, i) => ({
       points: p,
-      ktc: k.predictions && k.start_value ? rel(k.predictions[i].value, k.start_value) : null,
-      ktcBand:
-        k.predictions && k.start_value
-          ? [rel(k.predictions[i].low, k.start_value), rel(k.predictions[i].high, k.start_value)]
-          : null,
       backchannel: b.predictions && b.start_value ? rel(b.predictions[i].value, b.start_value) : null,
+      backchannelBand:
+        b.predictions && b.start_value
+          ? [rel(b.predictions[i].low, b.start_value), rel(b.predictions[i].high, b.start_value)]
+          : null,
     }));
   }, [curve, sweep, games, week]);
 
@@ -228,7 +226,7 @@ export default function WindowPage() {
             <div className="px-4 py-2.5 flex items-center gap-3 bg-gray-100/50 dark:bg-white/[0.03] border-b border-gray-200/50 dark:border-white/5 text-xs text-gray-500 dark:text-gray-400/80 font-semibold uppercase tracking-wider">
               <span className="flex-1 min-w-0">Player</span>
               <span className="w-7 text-center shrink-0">Pos</span>
-              <span className="w-14 text-right shrink-0">KTC</span>
+              <span className="w-14 text-right shrink-0">Value</span>
             </div>
             <div className="max-h-[480px] overflow-y-auto divide-y divide-gray-100/50 dark:divide-white/[0.04]">
               {players.map((pl) => (
@@ -245,7 +243,7 @@ export default function WindowPage() {
                   </span>
                   <span className="text-xs text-gray-400 w-7 text-center shrink-0">{pl.position}</span>
                   <span className="text-sm font-semibold text-blue-600 dark:text-blue-400 w-14 text-right shrink-0">
-                    {fmt(pl.ktc_value)}
+                    {fmt(pl.bc_value)}
                   </span>
                 </button>
               ))}
@@ -348,7 +346,9 @@ export default function WindowPage() {
                   Weeks {week}–{week + games - 1} haven&apos;t all been played. Type the points as a what-if.
                 </div>
               )}
-              {result?.note && <p className="text-xs text-amber-500">{result.note}</p>}
+              {result?.late_season && (
+                <p className="text-xs text-amber-500">Late-season windows move value less than earlier ones.</p>
+              )}
 
               {result && result.player_id === selected.player_id && (
                 <>
@@ -358,10 +358,7 @@ export default function WindowPage() {
                       {result.window_games} games.
                     </div>
                   )}
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <SourceCard src={result.ktc} finished={result.finished} primary />
-                    <SourceCard src={result.backchannel} finished={result.finished} />
-                  </div>
+                  <SourceCard src={result.backchannel} finished={result.finished} />
                 </>
               )}
 
@@ -371,7 +368,7 @@ export default function WindowPage() {
                     Predicted change by points in the {games} games
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                    Percent change from each source&apos;s own start value. The shaded area is KTC&apos;s 80% band.
+                    Percent change from the start value. The shaded area is the 80% band.
                   </p>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
@@ -381,16 +378,16 @@ export default function WindowPage() {
                         <YAxis tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11 }} stroke="#94a3b8" width={45} />
                         <Tooltip
                           formatter={(v, name) => {
-                            if (name === 'ktcBand') {
+                            if (name === 'backchannelBand') {
                               const [lo, hi] = v as [number, number];
-                              return [`${lo.toFixed(0)}% to ${hi.toFixed(0)}%`, 'KTC 80% band'];
+                              return [`${lo.toFixed(0)}% to ${hi.toFixed(0)}%`, '80% band'];
                             }
-                            return [`${Number(v).toFixed(0)}%`, name === 'ktc' ? 'KTC' : 'Backchannel'];
+                            return [`${Number(v).toFixed(0)}%`, 'Predicted change'];
                           }}
                           labelFormatter={(p) => `${p} pts`}
                         />
                         <ReferenceLine y={0} stroke="#94a3b8" />
-                        <Area type="monotone" dataKey="ktcBand" stroke="none" fill="#3b82f6" fillOpacity={0.12} isAnimationActive={false} />
+                        <Area type="monotone" dataKey="backchannelBand" stroke="none" fill="#3b82f6" fillOpacity={0.12} isAnimationActive={false} />
                         {shownPoints != null && (
                           <ReferenceLine
                             x={sweep.reduce((a, b) => (Math.abs(b - shownPoints) < Math.abs(a - shownPoints) ? b : a))}
@@ -398,8 +395,7 @@ export default function WindowPage() {
                             strokeDasharray="4 4"
                           />
                         )}
-                        <Line type="monotone" dataKey="ktc" stroke="#3b82f6" strokeWidth={2} dot={false} />
-                        <Line type="monotone" dataKey="backchannel" stroke="#a3a3a3" strokeWidth={2} dot={false} />
+                        <Line type="monotone" dataKey="backchannel" stroke="#3b82f6" strokeWidth={2} dot={false} />
                       </ComposedChart>
                     </ResponsiveContainer>
                   </div>

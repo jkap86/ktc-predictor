@@ -118,3 +118,8 @@ def test_finished_window_with_negative_points_still_predicts(tmp_path):
     r = tool.predict("1", games=3)
     assert r["actual_points"] == -3.0
     assert r["ktc"]["predictions"][0]["value"] == round(3000 * np.exp(0.002 * -3 - 0.05))
+
+
+def test_players_list_shows_the_latest_trade_value_with_enough_trades(tmp_path):
+    assert _inputs(tmp_path).search()[0]["bc_value"] == 2500.0
+    assert _inputs(tmp_path, bc_trades=20).search()[0]["bc_value"] is None

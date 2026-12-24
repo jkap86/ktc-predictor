@@ -203,7 +203,12 @@ class WindowTool:
         latest = df.dropna(subset=["ktc_value"]).sort_values("week").groupby("player_id").tail(1)
         info = df.drop_duplicates("player_id")[["player_id", "name", "position", "team", "birth_date"]]
         out = info.merge(latest[["player_id", "ktc_value"]], on="player_id", how="left")
-        return out.sort_values("ktc_value", ascending=False, na_position="last").reset_index(drop=True)
+        # The list shows and sorts by the trade value, where there are enough
+        # trades to predict from it.
+        traded = df[df["bc_trades"] >= SOURCES["backchannel"]["min_start_trades"]].dropna(subset=["bc_value"])
+        latest_bc = traded.sort_values("week").groupby("player_id").tail(1)
+        out = out.merge(latest_bc[["player_id", "bc_value"]], on="player_id", how="left")
+        return out.sort_values("bc_value", ascending=False, na_position="last").reset_index(drop=True)
 
     @cached_property
     def last_played_week(self) -> int:
@@ -261,7 +266,8 @@ class WindowTool:
     @staticmethod
     def _player(r: pd.Series) -> dict:
         return {"player_id": r["player_id"], "name": r["name"], "position": r["position"],
-                "team": r["team"] if isinstance(r["team"], str) else None, "ktc_value": _num(r["ktc_value"])}
+                "team": r["team"] if isinstance(r["team"], str) else None, "ktc_value": _num(r["ktc_value"]),
+                "bc_value": _num(r["bc_value"])}
 
     def default_start_week(self, games: int) -> int:
         """The latest finished window of this length (at least week 1)."""

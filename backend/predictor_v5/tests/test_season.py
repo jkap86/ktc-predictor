@@ -106,3 +106,8 @@ def test_backchannel_reads_start_relative_to_the_board(tool, tmp_path):
     small.models, small.prior_points = tool.models, tool.prior_points
     for a, b in zip(out["backchannel"]["predictions"], small.predict("1", [100, 300])["backchannel"]["predictions"]):
         assert abs(b["value"] - a["value"] / 2) <= 1
+
+
+def test_players_rank_by_trade_value_with_untraded_players_last(tool):
+    # Beta Back has 2 trades, under MIN_TRADES.
+    assert [p["name"] for p in tool.search()] == ["Alpha Wideout", "Gamma Passer", "Beta Back"]

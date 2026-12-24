@@ -33,15 +33,13 @@ function pct(change: number, start: number): string {
 function SourceCard({
   label,
   src,
-  primary,
 }: {
   label: string;
   src: SeasonSourceValue;
-  primary?: boolean;
 }) {
   const pred = src.predictions?.[0];
   return (
-    <div className={`glass-card p-4 ${primary ? 'ring-1 ring-blue-500/40' : ''}`}>
+    <div className="glass-card p-4">
       <div className="flex items-baseline justify-between mb-2">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{label}</h3>
         {src.start_date && (
@@ -155,7 +153,6 @@ export default function SeasonPage() {
   const chartData = useMemo(() => {
     if (!curve) return [];
     const bc = curve.backchannel;
-    const ktc = curve.ktc;
     const rel = (v: number, start: number) => (100 * (v - start)) / start;
     return SWEEP.map((p, i) => ({
       points: p,
@@ -165,7 +162,6 @@ export default function SeasonPage() {
         bc.predictions && bc.start_value
           ? [rel(bc.predictions[i].low, bc.start_value), rel(bc.predictions[i].high, bc.start_value)]
           : null,
-      ktc: ktc.predictions && ktc.start_value ? (100 * ktc.predictions[i].change) / ktc.start_value : null,
     }));
   }, [curve]);
 
@@ -214,8 +210,7 @@ export default function SeasonPage() {
               <span className="flex-1 min-w-0">Player</span>
               <span className="w-7 text-center shrink-0">Pos</span>
               <span className="w-8 text-right shrink-0">Age</span>
-              <span className="w-14 text-right shrink-0">BC</span>
-              <span className="w-14 text-right shrink-0">KTC</span>
+              <span className="w-14 text-right shrink-0">Value</span>
             </div>
             <div className="max-h-[480px] overflow-y-auto divide-y divide-gray-100/50 dark:divide-white/[0.04]">
               {players.map((pl) => (
@@ -237,7 +232,6 @@ export default function SeasonPage() {
                   <span className="text-sm font-semibold text-blue-600 dark:text-blue-400 w-14 text-right shrink-0">
                     {fmt(pl.backchannel.start_value)}
                   </span>
-                  <span className="text-xs text-gray-500 w-14 text-right shrink-0">{fmt(pl.ktc.start_value)}</span>
                 </button>
               ))}
               {players.length === 0 && (
@@ -293,10 +287,7 @@ export default function SeasonPage() {
               </div>
 
               {result && result.player_id === selected.player_id && (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <SourceCard label="Backchannel (trade-derived)" src={result.backchannel} primary />
-                  <SourceCard label="KTC" src={result.ktc} />
-                </div>
+                <SourceCard label="Backchannel (trade-derived)" src={result.backchannel} />
               )}
 
               {chartData.length > 0 && (
@@ -305,8 +296,8 @@ export default function SeasonPage() {
                     Predicted change by season points
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                    Percent change from each source&apos;s own start value, since the two scales differ. The shaded area
-                    is the Backchannel 80% band: in past seasons about 8 in 10 outcomes landed inside it.
+                    Percent change from the start value. The shaded area is the 80% band: in past seasons about 8 in 10
+                    outcomes landed inside it.
                   </p>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
@@ -318,9 +309,9 @@ export default function SeasonPage() {
                           formatter={(v, name) => {
                             if (name === 'backchannelBand') {
                               const [lo, hi] = v as [number, number];
-                              return [`${lo.toFixed(0)}% to ${hi.toFixed(0)}%`, 'Backchannel 80% band'];
+                              return [`${lo.toFixed(0)}% to ${hi.toFixed(0)}%`, '80% band'];
                             }
-                            return [`${Number(v).toFixed(0)}%`, name === 'ktc' ? 'KTC' : 'Backchannel'];
+                            return [`${Number(v).toFixed(0)}%`, 'Predicted change'];
                           }}
                           labelFormatter={(p) => `${p} pts`}
                         />
@@ -337,7 +328,6 @@ export default function SeasonPage() {
                           <ReferenceLine x={Math.round(Number(points) / 10) * 10} stroke="#3b82f6" strokeDasharray="4 4" />
                         )}
                         <Line type="monotone" dataKey="backchannel" stroke="#3b82f6" strokeWidth={2} dot={false} />
-                        <Line type="monotone" dataKey="ktc" stroke="#a3a3a3" strokeWidth={2} dot={false} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>

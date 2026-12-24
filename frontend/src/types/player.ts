@@ -202,7 +202,7 @@ export interface WindowPlayer {
   name: string;
   position: string;
   team: string | null;
-  ktc_value: number | null;
+  bc_value: number | null;
 }
 
 export interface WindowPrediction {
