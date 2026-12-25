@@ -1265,3 +1265,23 @@ is −6.4 / −2.0 / −3.6 / −6.5%. Drift-removed log skill on the same playe
 Agreement of de-drifted moves with KTC's on the same players is unchanged
 (0.71→0.73, 0.73→0.76, 0.74→0.72, 0.69→0.66). The season tool still trains on
 its existing labels. Scripts: `scripts/mfl_recent/`.
+
+### Slide-aware models on the deeper labels (2026-12-25): no meaningful win
+
+`scripts/mfl_recent/slide_models.py` runs v2, the relative start
+(`season_relative`), the drift split (mean and last drift) and relative +
+split on v2's folds (train on every season < Y, 2022–25, 5+ trades) for the
+season tool's labels and the MFL labels before and after the recent load.
+Overall skill vs no change:
+
+| Labels | v2 | relative | split, mean | split, last | relative + split |
+| --- | --- | --- | --- | --- | --- |
+| Season tool | 0.468 | **0.490** | 0.462 | 0.458 | 0.487 |
+| MFL before | 0.486 | 0.478 | 0.493 | **0.497** | 0.482 |
+| MFL after | 0.413 | 0.399 | **0.422** | 0.414 | 0.398 |
+| MFL after, players also in before | 0.421 | 0.404 | **0.430** | 0.422 | 0.404 |
+
+The split with the mean drift is a point better than v2 on both MFL label
+sets and no season loses more than a point; the relative start helps only on
+the season tool's labels, where it is already in use. No variant closes the
+gap between the deeper labels and the old ones. Nothing changes in the tool.
