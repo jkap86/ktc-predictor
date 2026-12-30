@@ -1297,3 +1297,50 @@ median 10.6% from week 1 to week 12 for players with 5+ trades (902
 players, `data/bc_weekly_2026.csv`), so v2's direction is wrong and the
 relative model's is right.
 
+
+## Labels on the served market model, baseline-hl28-v10 (2026-12-30)
+
+thelab-development serves `baseline-hl28-v10` (the code default); the
+labels above are `baseline-hl28-v1`. The shared database now keeps only v10,
+2026 season, so the 2019-2025 v10 history was generated in the local `thelab`
+database (which holds the 2018-2025 Sleeper + MFL corpus) for the 151 dates
+the labels and weekly values read: each season's start and end cutoffs, the
+next season's board on each end date, and every Tuesday. One date takes about
+3 s. The 2026 Tuesdays come from the shared database (read-only).
+
+Files: `data/backchannel_labels_2019_2025_v10.csv` (built with
+`--training-data data/training-data-2019.zip`), `data/weekly_values_v10_sf.csv.gz`,
+`data/bc_weekly_2026_v10.csv` (weeks 1-17; v1 stops at week 12),
+`sql/bc_weekly_version.sql`. Nothing the tools read was switched.
+Scripts and results: `scripts/v10_labels/` (`season_eval.py`, `window_eval.py`,
+`matched.py`). Three label sets: the shipped v1 labels (older corpus), v1 on
+today's corpus (newest revision), and v10 on today's corpus.
+
+Season tool folds (train on earlier seasons; skill vs no change, 5+ trades):
+
+| | shipped v1 | v1 today | v10 today |
+|---|---|---|---|
+| v2, selection 2022-24 | 0.460 | 0.394 | **0.477** |
+| v2, 2025 check | **0.498** | 0.474 | 0.488 |
+| relative (the tool), selection | **0.493** | 0.377 | 0.457 |
+| relative, 2025 | 0.477 | 0.469 | **0.496** |
+| v2 on the 1,269 player-seasons all three share, all folds | 0.468 | 0.420 | **0.494** |
+| Season moves vs KTC's, correlation after drift, matched | **0.721** | 0.711 | 0.682 |
+
+v10's board top barely moves (2,272-2,745 for 2022-25, against 4,572 to
+3,275 under shipped v1), so the relative start no longer helps there. v10's
+season moves are easier to predict but track KTC a little less (2024 0.66,
+2025 0.63 against 0.73 / 0.70).
+
+Short-window tool (`any_window` folds, dedicated model per length, relative
+start; 2026 is windows starting weeks 1-11 with 50+ trades, matched):
+
+| | shipped v1 | v1 today | v10 today |
+|---|---|---|---|
+| 3 games, selection / 2025 | **0.324** / **0.422** | 0.316 / 0.389 | 0.285 / 0.343 |
+| 6 games, selection / 2025 | **0.401** / **0.469** | 0.367 / 0.448 | 0.351 / 0.412 |
+| 3 / 6 games, 2026 | **0.513** / **0.608** | 0.506 / 0.590 | 0.431 / 0.444 |
+
+v10's weekly moves are smaller (3-game median 6.6% vs 7.8%; late season
+4.3% vs 6.4%), and windows ending on 0-4 recent trades lose most of their
+skill (0.11 vs 0.31), so the short tool scores lower on v10 everywhere.

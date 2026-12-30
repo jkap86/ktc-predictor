@@ -1,0 +1,270 @@
+{
+  "coverage": {
+    "by_season": {
+      "2019": {
+        "below_min_trades": 685,
+        "end_board_rows": 1160,
+        "labelled_below_min_trades": 119,
+        "labelled_by_position": {
+          "QB": 73,
+          "RB": 88,
+          "TE": 71,
+          "WR": 144
+        },
+        "labelled_rows": 376,
+        "market_rows": 1044,
+        "next_board_missing": 998,
+        "no_nfl_stats": 661,
+        "pre_nfl_excluded": 7,
+        "start_board_rows": 1069,
+        "training_archive_has_season": true
+      },
+      "2020": {
+        "below_min_trades": 927,
+        "end_board_rows": 1403,
+        "labelled_below_min_trades": 152,
+        "labelled_by_position": {
+          "QB": 84,
+          "RB": 114,
+          "TE": 86,
+          "WR": 174
+        },
+        "labelled_rows": 458,
+        "market_rows": 1313,
+        "next_board_missing": 672,
+        "no_nfl_stats": 842,
+        "pre_nfl_excluded": 13,
+        "start_board_rows": 1330,
+        "training_archive_has_season": true
+      },
+      "2021": {
+        "below_min_trades": 1250,
+        "end_board_rows": 1780,
+        "labelled_below_min_trades": 203,
+        "labelled_by_position": {
+          "QB": 92,
+          "RB": 138,
+          "TE": 111,
+          "WR": 204
+        },
+        "labelled_rows": 545,
+        "market_rows": 1656,
+        "next_board_missing": 1024,
+        "no_nfl_stats": 1081,
+        "pre_nfl_excluded": 30,
+        "start_board_rows": 1672,
+        "training_archive_has_season": true
+      },
+      "2022": {
+        "below_min_trades": 1146,
+        "end_board_rows": 1692,
+        "labelled_below_min_trades": 229,
+        "labelled_by_position": {
+          "QB": 91,
+          "RB": 153,
+          "TE": 108,
+          "WR": 238
+        },
+        "labelled_rows": 590,
+        "market_rows": 1573,
+        "next_board_missing": 1147,
+        "no_nfl_stats": 972,
+        "pre_nfl_excluded": 11,
+        "start_board_rows": 1595,
+        "training_archive_has_season": true
+      },
+      "2023": {
+        "below_min_trades": 1310,
+        "end_board_rows": 1820,
+        "labelled_below_min_trades": 251,
+        "labelled_by_position": {
+          "QB": 100,
+          "RB": 165,
+          "TE": 135,
+          "WR": 232
+        },
+        "labelled_rows": 632,
+        "market_rows": 1749,
+        "next_board_missing": 1214,
+        "no_nfl_stats": 1091,
+        "pre_nfl_excluded": 26,
+        "start_board_rows": 1775,
+        "training_archive_has_season": true
+      },
+      "2024": {
+        "below_min_trades": 1509,
+        "end_board_rows": 2024,
+        "labelled_below_min_trades": 246,
+        "labelled_by_position": {
+          "QB": 99,
+          "RB": 162,
+          "TE": 119,
+          "WR": 257
+        },
+        "labelled_rows": 637,
+        "market_rows": 1958,
+        "next_board_missing": 1354,
+        "no_nfl_stats": 1289,
+        "pre_nfl_excluded": 32,
+        "start_board_rows": 1973,
+        "training_archive_has_season": true
+      },
+      "2025": {
+        "below_min_trades": 1938,
+        "end_board_rows": 2455,
+        "labelled_below_min_trades": 329,
+        "labelled_by_position": {
+          "QB": 110,
+          "RB": 177,
+          "TE": 143,
+          "WR": 278
+        },
+        "labelled_rows": 708,
+        "market_rows": 2399,
+        "next_board_missing": 2399,
+        "no_nfl_stats": 1691,
+        "pre_nfl_excluded": 0,
+        "start_board_rows": 2405,
+        "training_archive_has_season": true
+      }
+    },
+    "labelled_rows": 3946,
+    "market_rows": 11692,
+    "min_trades_reported": 5,
+    "status": "warnings",
+    "warnings": [
+      "2019: more market rows lack NFL stats (661) than joined",
+      "2020: more market rows lack NFL stats (842) than joined",
+      "2021: more market rows lack NFL stats (1081) than joined",
+      "2022: more market rows lack NFL stats (972) than joined",
+      "2023: more market rows lack NFL stats (1091) than joined",
+      "2024: more market rows lack NFL stats (1289) than joined",
+      "2025: more market rows lack NFL stats (1691) than joined"
+    ]
+  },
+  "expected_seasons": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "exported_at": "2026-12-30T17:22:44Z",
+  "generations": {
+    "2019": {
+      "end": {
+        "id": 17955,
+        "revision": 1
+      },
+      "next": {
+        "id": 17957,
+        "revision": 1
+      },
+      "start": {
+        "id": 17938,
+        "revision": 1
+      }
+    },
+    "2020": {
+      "end": {
+        "id": 17976,
+        "revision": 1
+      },
+      "next": {
+        "id": 17978,
+        "revision": 1
+      },
+      "start": {
+        "id": 17959,
+        "revision": 1
+      }
+    },
+    "2021": {
+      "end": {
+        "id": 17998,
+        "revision": 1
+      },
+      "next": {
+        "id": 18000,
+        "revision": 1
+      },
+      "start": {
+        "id": 17980,
+        "revision": 1
+      }
+    },
+    "2022": {
+      "end": {
+        "id": 18020,
+        "revision": 1
+      },
+      "next": {
+        "id": 18022,
+        "revision": 1
+      },
+      "start": {
+        "id": 18002,
+        "revision": 1
+      }
+    },
+    "2023": {
+      "end": {
+        "id": 18042,
+        "revision": 1
+      },
+      "next": {
+        "id": 18044,
+        "revision": 1
+      },
+      "start": {
+        "id": 18024,
+        "revision": 1
+      }
+    },
+    "2024": {
+      "end": {
+        "id": 18064,
+        "revision": 1
+      },
+      "next": {
+        "id": 18066,
+        "revision": 1
+      },
+      "start": {
+        "id": 18046,
+        "revision": 1
+      }
+    },
+    "2025": {
+      "end": {
+        "id": 18085,
+        "revision": 1
+      },
+      "next": null,
+      "start": {
+        "id": 17936,
+        "revision": 1
+      }
+    }
+  },
+  "label_file": {
+    "file": "labels-v10.csv",
+    "rows": 3946,
+    "sha256": "3de964503814e5bb9145fa01dc658231d09f7caf04b5c7de1bb069b2a80c1c43"
+  },
+  "market_export": {
+    "file": "raw-v10.csv",
+    "rows": 11692,
+    "sha256": "c25f46ecf3bde0c8e7eb93f1f7840e1d4cf170db3fa42d17ad2699222f1cc92e"
+  },
+  "model_version": "baseline-hl28-v10",
+  "model_version_source": "export",
+  "schema_version": 1,
+  "trade_threshold": "none applied; thin rows are kept and filtered at training time (--min-trades)",
+  "training_data": {
+    "file": "training-data-2019.zip",
+    "sha256": "780c9ad9c30403c10a111f90987a435e1525f41f21fd877371889404914c30ee"
+  }
+}
