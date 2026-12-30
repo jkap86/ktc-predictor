@@ -3,15 +3,13 @@ their predicted end-of-season value from their pre-season value.
 
 Start values are each player's value the day before kickoff, exported from
 the thelab database with ``sql/start_values.sql`` into
-``data/start_values_<season>.csv`` (2026: Backchannel model
-``baseline-hl28-v1``, 528 players). Backchannel's scale shrinks every season
-(stars started near 8,000 in 2022, 5,000 in 2025 and 2,900 in 2026), so read
-its predictions as a change from the player's own start value. The
-Backchannel model reads each start value relative to its season's board
-(``REFERENCE`` over the median start value of the top ``TOP`` players with
-``MIN_TRADES``+ trades; see ``season_relative.py``), so a new season's
-smaller scale doesn't put its stars where lower-tier players sat in
-training. Every player gets two predictions, one
+``data/start_values_<season>_v10.csv`` (Backchannel model
+``baseline-hl28-v10``, the one thelab serves; the labels are on the same
+model, ``BACKCHANNEL_LABELS``). v10's scale holds steady from season to
+season (board top 2,272-2,745 for 2022-25), so the Backchannel model reads
+the plain start value; the relative start (``season_relative.py``) helped
+only on v1 labels, whose scale shrank every season. Read predictions as a
+change from the player's own start value. Every player gets two predictions, one
 per label source, each starting from that source's own pre-season value:
 
 - ``backchannel``: model trained on Backchannel trade-derived values
@@ -43,7 +41,9 @@ PACKAGE = Path(__file__).resolve().parent
 DATA = PACKAGE / "data"
 ARTIFACTS = PACKAGE / "artifacts"
 
-BACKCHANNEL_LABELS = DATA / "backchannel_labels_2019_2025.csv"
+# baseline-hl28-v10 labels (README, "Labels on the served market model");
+# the v1 file they replaced is backchannel_labels_2019_2025.csv.
+BACKCHANNEL_LABELS = DATA / "backchannel_labels_2019_2025_v10.csv"
 # Training used rows with at least this many trades in the start window;
 # a start value fitted from fewer is mostly Backchannel's ADP prior.
 MIN_TRADES = 5
@@ -51,6 +51,8 @@ MIN_TRADES = 5
 # The day before the first game of each season. Start values are read as of
 # this date.
 CUTOFFS = {2026: date(2026, 9, 9)}
+# Start values file suffix: the baseline-hl28-v10 export (sql/start_values.sql).
+START_VALUES_TAG = "_v10"
 
 # Backchannel start values are rescaled so the season's top-TOP median sits
 # at REFERENCE. A common rescale leaves the log-change target unchanged.
@@ -64,7 +66,9 @@ SOURCES = {
         "train_seasons": [2022, 2023, 2024, 2025],
         "value_column": "bc_value",
         "date_column": "bc_date",
-        "relative": True,
+        "relative": False,
+        # Cache name carries the label version, so a v1-era cache is never reused.
+        "cache": "season_backchannel_v10_v2.joblib",
     },
     "ktc": {
         "label": "KTC",
@@ -119,7 +123,8 @@ def train_source_model(name: str, seasons: list[int] | None = None) -> WhatIfMod
 
 def load_or_train(name: str, artifacts: Path = ARTIFACTS) -> WhatIfModelV2:
     """The saved season-tool model for a source, trained and saved if missing."""
-    path = artifacts / (f"season_{name}_relative_v2.joblib" if SOURCES[name]["relative"] else f"season_{name}_v2.joblib")
+    default = f"season_{name}_relative_v2.joblib" if SOURCES[name]["relative"] else f"season_{name}_v2.joblib"
+    path = artifacts / SOURCES[name].get("cache", default)
     if path.exists():
         model = WhatIfModelV2.load(path)
         if getattr(model, "band_offsets", None):
@@ -154,7 +159,9 @@ class SeasonTool:
 
     @cached_property
     def players(self) -> pd.DataFrame:
-        path = self.start_values_path or DATA / f"start_values_{self.season}.csv"
+        # start_values_2026.csv (v1) is frozen by the sealed 2026 replacement
+        # protocol; the tool reads the v10 export beside it.
+        path = self.start_values_path or DATA / f"start_values_{self.season}{START_VALUES_TAG}.csv"
         if not Path(path).exists():
             raise FileNotFoundError(
                 f"{path} not found. Export it from the thelab database with predictor_v5/sql/start_values.sql "

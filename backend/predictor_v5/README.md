@@ -876,6 +876,14 @@ about 1m40s) and exported read-only with `sql/bc_weekly.sql` into
 `data/bc_weekly_2026.csv`, which replaces the local Backchannel columns
 outright so every week comes from one corpus.
 
+**Since 2026-12-30 the tool is on `baseline-hl28-v10`**, the model thelab
+serves: models train on `data/weekly_values_v10_sf.csv.gz` (cached as
+`artifacts/window_backchannel_v10_<games>.joblib`), and
+`data/bc_weekly_2026.csv` is the v10 export (weeks 1-17; the v1 one, weeks
+1-12, is kept as `bc_weekly_2026_v1.csv`). `sql/bc_weekly.sql` and
+`sql/window_inputs.sql` default to v10. See "Labels on the served market
+model" for what it costs in skill.
+
 2026 so far (models never saw it; weeks 1-11):
 
 | | windows | skill | with the true league drift | drift alone | 80% band holds |
@@ -1244,7 +1252,9 @@ python -m predictor_v5 season --player "Ja'Marr Chase" --sweep 150,250,350   # f
 The tool uses the v2 model with its 80% band (sections above). Games
 default to 17 and the player's 2025 points come from the stats archive. Cached models are
 `artifacts/season_ktc_v2.joblib` and
-`artifacts/season_backchannel_relative_v2.joblib`.
+`artifacts/season_backchannel_v10_v2.joblib` (since 2026-12-30: v10 labels,
+plain v2, start values `data/start_values_2026_v10.csv`; see "Labels on the
+served market model"; the text below is the v1 history).
 
 Each player gets two predictions, each from its own source's start value:
 
@@ -1310,8 +1320,8 @@ next season's board on each end date, and every Tuesday. One date takes about
 
 Files: `data/backchannel_labels_2019_2025_v10.csv` (built with
 `--training-data data/training-data-2019.zip`), `data/weekly_values_v10_sf.csv.gz`,
-`data/bc_weekly_2026_v10.csv` (weeks 1-17; v1 stops at week 12),
-`sql/bc_weekly_version.sql`. Nothing the tools read was switched.
+`data/bc_weekly_2026.csv` (weeks 1-17; v1 stopped at week 12 and is kept as
+`bc_weekly_2026_v1.csv`), `sql/bc_weekly.sql` (`-v model_version`).
 Scripts and results: `scripts/v10_labels/` (`season_eval.py`, `window_eval.py`,
 `matched.py`). Three label sets: the shipped v1 labels (older corpus), v1 on
 today's corpus (newest revision), and v10 on today's corpus.
@@ -1344,3 +1354,14 @@ start; 2026 is windows starting weeks 1-11 with 50+ trades, matched):
 v10's weekly moves are smaller (3-game median 6.6% vs 7.8%; late season
 4.3% vs 6.4%), and windows ending on 0-4 recent trades lose most of their
 skill (0.11 vs 0.31), so the short tool scores lower on v10 everywhere.
+
+**Switched (2026-12-30, Jay's call): both tools now read v10.** Season tool:
+`season.BACKCHANNEL_LABELS` is the v10 file, the Backchannel model reads the
+plain start value (`relative: False`), and start values come from
+`data/start_values_2026_v10.csv` (`sql/start_values.sql`, now v10 by
+default). `data/start_values_2026.csv` stays the v1 export because the sealed
+2026 replacement protocol pins its hash. Short-window tool: v10 history and
+2026 Tuesdays (above), and `window_inputs_2026.csv` re-exported (points
+through week 16; KTC now as stored in the shared database: median 0.4% off
+the old export, 90th percentile 2.8%). Cache names carry `v10`, so v1-era
+caches on disk are not reused.
