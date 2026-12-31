@@ -5,7 +5,7 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from predictor_v5.season import SeasonTool, age_on
+from predictor_v5.season import SOURCES, SeasonTool, age_on
 from predictor_v5.whatif_v2 import FULL_SEASON_GAMES, WhatIfModelV2
 from predictor_v5.tests.test_whatif_v2 import _synthetic_v2
 
@@ -91,21 +91,12 @@ def test_predict_takes_projected_games(tool):
         tool.predict("1", [200], games=-1)
 
 
-def test_backchannel_reads_start_relative_to_the_board(tool, tmp_path):
-    # Board top: median of the traded players' values (6000 and 5000).
-    assert tool.board_top == 5500
+def test_backchannel_reads_the_plain_start_value(tool):
+    # v10 labels: the Backchannel model reads the start value as it is (no
+    # board-relative rescale), so neither source reports a board top.
+    assert not SOURCES["backchannel"]["relative"]
     out = tool.predict("1", [100, 300])
-    assert out["backchannel"]["board_top"] == 5500 and "board_top" not in out["ktc"]
-    # Halving every value on the board halves the predictions: the model
-    # sees the same relative start.
-    half = tmp_path / "start_values_2026.csv"
-    df = tool.players.drop(columns=["age"]).copy()
-    df["bc_value"] = df["bc_value"] / 2
-    df.to_csv(half, index=False)
-    small = SeasonTool(season=2026, start_values_path=half)
-    small.models, small.prior_points = tool.models, tool.prior_points
-    for a, b in zip(out["backchannel"]["predictions"], small.predict("1", [100, 300])["backchannel"]["predictions"]):
-        assert abs(b["value"] - a["value"] / 2) <= 1
+    assert "board_top" not in out["backchannel"] and "board_top" not in out["ktc"]
 
 
 def test_players_rank_by_trade_value_with_untraded_players_last(tool):

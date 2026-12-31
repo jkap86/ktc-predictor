@@ -8,8 +8,8 @@
 -- the convention the short-window models were trained on. Weeks 1-19.
 -- KTC: the latest dynasty superflex value on or before that Tuesday, within
 -- 7 days (ktc_date says which day). Backchannel: the dynasty superflex value
--- of the newest baseline-hl28-v1 generation on exactly that Tuesday, with its
--- 150-day trade count (empty once v1 history stops). Points: Sleeper full-PPR
+-- of the newest baseline-hl28-v10 generation on exactly that Tuesday, with its
+-- 150-day trade count (data/bc_weekly_<season>.csv replaces these columns). Points: Sleeper full-PPR
 -- points and games played for week w, newest observation.
 WITH weeks AS (
   SELECT w AS week, (:'week1'::date + 7 * (w - 1)) AS tuesday FROM generate_series(1, 19) w
@@ -32,7 +32,7 @@ WITH weeks AS (
 ), gen AS (
   SELECT DISTINCT ON (g.valuation_date) g.id, g.valuation_date
     FROM market_history_generations g JOIN weeks w ON w.tuesday = g.valuation_date
-   WHERE g.model_version = 'baseline-hl28-v1' AND g.season = :'season'
+   WHERE g.model_version = 'baseline-hl28-v10' AND g.season = :'season'
    ORDER BY g.valuation_date, g.revision DESC
 ), bc AS (
   SELECT v.asset AS player_id, w.week, v.value AS bc_value, v.trades_window AS bc_trades

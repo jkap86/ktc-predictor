@@ -18,9 +18,9 @@ with 5+ trades at both ends), each with an 80% band from held-out residuals
 - **KTC** is the main source.
 - **Backchannel** is shown only for players with 50+ trades in the 150-day
   window at the window's start: below that, short moves are partly noise
-  (README, "Short windows"). Local ``baseline-hl28-v1`` history stops on
-  2026-10-09, so 2026 windows starting after week 5 have no Backchannel
-  value.
+  (README, "Short windows"). Backchannel values are ``baseline-hl28-v10``,
+  the model thelab serves: history from ``BC_VALUES``, 2026 Tuesdays from
+  ``data/bc_weekly_2026.csv`` (``sql/bc_weekly.sql``).
 
 Late season (window starting week 14 or later) gets a note: on KTC the
 points there move value much less (skill 0.08 against 0.23 for 3 games).
@@ -49,7 +49,6 @@ import pandas as pd
 
 from predictor_v5.data import POSITIONS
 from predictor_v5.short_window import (
-    DEFAULT_VALUES,
     FEATURES,
     build_windows,
     fit,
@@ -74,6 +73,10 @@ PACE_PRIOR_GAMES = 3
 BAND = (0.1, 0.9)
 FEATURE_SET = FEATURES["full"]
 WEEK1 = {2026: date(2026, 9, 8)}
+# Backchannel weekly history the models train on (sql/weekly_values.sql, v10).
+BC_VALUES = DATA / "weekly_values_v10_sf.csv.gz"
+# Cache names carry the value version, so v1-era caches are never reused.
+CACHE_TAG = {"backchannel": "_v10", "ktc": ""}
 # The day start values were read (the season tool's cutoff); ages are whole years then.
 AGE_ON = {2026: date(2026, 9, 9)}
 
@@ -145,7 +148,7 @@ class WindowModel:
         return out
 
 
-def train(source: str, games: int, values_path: Path = DEFAULT_VALUES) -> WindowModel:
+def train(source: str, games: int, values_path: Path = BC_VALUES) -> WindowModel:
     cfg = SOURCES[source]
     pts, ktc = read_zip()
     values = ktc if source == "ktc" else read_bc_values(values_path)
@@ -160,7 +163,7 @@ def train(source: str, games: int, values_path: Path = DEFAULT_VALUES) -> Window
 
 
 def load_or_train(source: str, games: int, artifacts: Path = ARTIFACTS) -> WindowModel:
-    path = artifacts / f"window_{source}_{games}.joblib"
+    path = artifacts / f"window_{source}{CACHE_TAG[source]}_{games}.joblib"
     if path.exists():
         return joblib.load(path)
     model = train(source, games)
